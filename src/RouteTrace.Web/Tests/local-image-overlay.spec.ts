@@ -7,7 +7,7 @@ const distorted = path.resolve("../../tests/RouteTrace.TestData/FX-IMG-003-disto
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/");
-    await page.locator(".local-image-overlay summary").click();
+    await page.locator(".local-image-overlay > details > summary").click();
     await expect(page.getByLabel("Import or replace image")).toBeEnabled();
 });
 
@@ -20,7 +20,7 @@ test("imports local fixtures, adjusts opacity, passes map gestures through and r
     const image = page.getByAltText("Imported route reference");
     await input.setInputFiles(small);
     await expect(image).toBeVisible();
-    await expect(page.locator(".local-image-overlay [role=status]")).toContainText("816 × 995");
+    await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText("816 × 995");
     const firstUrl = (await image.getAttribute("src"))!;
     expect(firstUrl).toMatch(/^blob:/);
     await page.getByLabel("Image opacity").fill("25");
@@ -40,7 +40,7 @@ test("imports local fixtures, adjusts opacity, passes map gestures through and r
     await expect.poll(async () => (await map.locator("canvas").screenshot()).equals(before)).toBe(false);
 
     await input.setInputFiles(distorted);
-    await expect(page.locator(".local-image-overlay [role=status]")).toContainText("FX-IMG-003");
+    await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText("FX-IMG-003");
     const secondUrl = (await image.getAttribute("src"))!;
     expect(secondUrl).not.toBe(firstUrl);
     expect(await page.evaluate(async url => { try { await fetch(url); return false; } catch { return true; } }, firstUrl)).toBe(true);
@@ -56,7 +56,7 @@ test("imports local fixtures, adjusts opacity, passes map gestures through and r
 test("rejects unsupported, empty, oversize, spoofed, corrupt and excessive-dimension files without replacing the overlay", async ({ page }) => {
     const input = page.getByLabel("Import or replace image");
     const image = page.getByAltText("Imported route reference");
-    const status = page.locator(".local-image-overlay [role=status]");
+    const status = page.locator(".local-image-overlay [data-image-status]");
     await input.setInputFiles(small);
     await expect(image).toBeVisible();
     const original = await image.getAttribute("src");
@@ -101,22 +101,22 @@ test("accepts browser-encoded JPEG and WebP versions of the supplied fixture", a
             return Array.from(new Uint8Array(await blob.arrayBuffer()));
         }, type);
         await page.getByLabel("Import or replace image").setInputFiles({ name: `fixture.${type.split("/")[1]}`, mimeType: type, buffer: Buffer.from(bytes) });
-        await expect(page.locator(".local-image-overlay [role=status]")).toContainText(`fixture.${type.split("/")[1]}`);
+        await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText(`fixture.${type.split("/")[1]}`);
     }
 });
 
 test("disposing during loading cancels the import and releases every object URL", async ({ page }) => {
     await page.evaluate(async () => {
         const host = document.querySelector<HTMLElement>(".local-image-overlay")!;
-        const module = await import(/* @vite-ignore */ "/generated/localImageOverlay.js");
-        module.dispose(host);
+        const module = await import("/generated/mapAdapter.js");
+        module.disposeImage(host);
         const created: string[] = [];
         const revoked: string[] = [];
         const create = URL.createObjectURL.bind(URL);
         const revoke = URL.revokeObjectURL.bind(URL);
         URL.createObjectURL = blob => { const url = create(blob); created.push(url); return url; };
         URL.revokeObjectURL = url => { revoked.push(url); revoke(url); };
-        module.initialize(host);
+        module.initializeImage(host, document.querySelector(".map-viewport")!.id, host.dataset.workspaceId!, { invokeMethodAsync: async () => {} });
         const image = new Image();
         // Delay the decode completion to exercise teardown with an active candidate.
         Object.defineProperty(window, "Image", { configurable: true, value: function () { return image; } });
@@ -125,7 +125,7 @@ test("disposing during loading cancels the import and releases every object URL"
     });
     await page.getByLabel("Import or replace image").setInputFiles(small);
     await expect.poll(() => page.evaluate(() => (window as any).overlayProbe.created.length)).toBe(1);
-    await page.evaluate(() => { const probe = (window as any).overlayProbe; probe.module.dispose(probe.host); });
+    await page.evaluate(() => { const probe = (window as any).overlayProbe; probe.module.disposeImage(probe.host); });
     await expect.poll(() => page.evaluate(() => {
         const probe = (window as any).overlayProbe;
         return probe.created.every((url: string) => probe.revoked.includes(url));
@@ -137,6 +137,6 @@ test("local Amager fixture imports when available", async ({ page }) => {
     const local = path.resolve("../../tmp/local-fixtures/FX-IMG-002-amager.png");
     test.skip(!fs.existsSync(local), "Personal fixture remains in ignored local storage.");
     await page.getByLabel("Import or replace image").setInputFiles(local);
-    await expect(page.locator(".local-image-overlay [role=status]")).toContainText("FX-IMG-002-amager.png");
+    await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText("FX-IMG-002-amager.png");
     await expect(page.getByAltText("Imported route reference")).toBeVisible();
 });

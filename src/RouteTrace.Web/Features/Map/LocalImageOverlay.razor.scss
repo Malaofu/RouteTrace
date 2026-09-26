@@ -1,15 +1,16 @@
 .local-image-overlay {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
 .local-image-overlay__image {
   position: absolute;
-  inset: 10%;
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
   opacity: .6;
   pointer-events: none;
   user-select: none;
@@ -17,7 +18,7 @@
 
 .local-image-overlay__controls {
   position: absolute;
-  z-index: 5;
+  z-index: 960;
   left: var(--space-3);
   bottom: 2rem;
   width: min(19rem, calc(100% - 2 * var(--space-3)));
@@ -33,9 +34,14 @@
 
   &:not([open]) { width: max-content; }
   summary { cursor: pointer; }
+  > summary { position: sticky; top: 0; z-index: 1; background: var(--color-surface-raised); }
   label { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
   input { width: 100%; min-width: 0; }
   small { display: block; margin-top: var(--space-2); color: var(--color-text-muted); }
   p { overflow-wrap: anywhere; }
   button { margin-top: var(--space-2); }
+  fieldset { min-width: 0; margin-top: var(--space-2); border: 1px solid var(--color-border); }
+  [data-save-status] { display: block; font-size: .8rem; margin-top: var(--space-2); }
 }
+
+.local-image-overlay__buttons { display: flex; gap: .25rem; flex-wrap: wrap; }

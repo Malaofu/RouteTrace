@@ -11,7 +11,7 @@
 <h1 class="visually-hidden">Route Trace map</h1>
 <div class="home-workspace">
     <section class="home-workspace__map" aria-label="Map workspace">
-        <MapViewport Documents="MapDocuments"
+        <MapViewport Documents="MapDocuments" WorkspaceId="workspace.Id" ImageSaving="EnsureImageWorkspaceSavedAsync"
                      Selection="selection"
                      FocusVersion="focusVersion"
                      EditingEnabled="@(manualEditor is not null)"
@@ -36,7 +36,7 @@
                          EditCloseRequested="RequestCloseManualRouteAsync" />
         @if (manualEditor is null)
         {
-            <WorkspacePanel Workspace="workspace" WorkspaceChanged="HandleWorkspaceChangedAsync" WorkspaceDeleted="HandleWorkspaceDeleted" />
+            <WorkspacePanel @ref="workspacePanel" Workspace="workspace" WorkspaceChanged="HandleWorkspaceChangedAsync" WorkspaceDeleted="HandleWorkspaceDeleted" />
         }
         <ManualRouteToolbar Active="@(manualEditor is not null)"
                             Title="@manualEditorTitle"

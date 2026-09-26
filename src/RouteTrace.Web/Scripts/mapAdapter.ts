@@ -19,6 +19,15 @@ import {
     initializeMap,
 } from "./Map/mapLifecycle.js";
 import { setManualRouteEditing as applyManualRouteEditing } from "./Map/manualRouteEditing.js";
+import { imageMapBridge } from "./Map/imageMapBridge.js";
+import { initialize as initializeLocalImage, dispose as disposeImage } from "./localImageOverlay.js";
+
+export { disposeImage };
+
+export function initializeImage(host: HTMLElement, elementId: string, workspaceId: string,
+    callback: { invokeMethodAsync(method: string): Promise<void> }): void {
+    initializeLocalImage(host, imageMapBridge(getMap(elementId).map), workspaceId, () => callback.invokeMethodAsync("EnsureWorkspaceSaved"));
+}
 
 let markerConfig: MarkerConfig | null = null;
 

@@ -732,7 +732,7 @@ every calculated point.
 
 ## PBI-110 — Image placement and calibration
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Align the imported image with the geographic map.
 

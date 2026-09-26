@@ -20,6 +20,7 @@ public partial class Home
     [Inject] private IRoutePlanner RoutePlanner { get; set; } = null!;
 
     private RouteWorkspace workspace = new(Guid.NewGuid(), "Untitled workspace");
+    private WorkspacePanel? workspacePanel;
     private MapSelection selection = MapSelection.None;
     private bool inspectorVisible = true;
     private bool explorerVisible = true;
@@ -59,6 +60,13 @@ public partial class Home
             workspace = restoredWorkspace;
         }
         RefreshMapDocuments();
+    }
+
+    private async Task EnsureImageWorkspaceSavedAsync(Guid id)
+    {
+        if (id != workspace.Id) throw new InvalidOperationException("The active workspace changed.");
+        await WorkspaceStore.SaveAsync(workspace);
+        if (manualEditor is null && workspacePanel is not null) await workspacePanel.RefreshSavedAsync();
     }
 
     private async Task HandleDocumentImported(ImportedGpxDocument importedDocument)

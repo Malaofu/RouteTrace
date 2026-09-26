@@ -153,8 +153,30 @@ Verify the following after map-shell changes:
 4. Remove the image, then import the same file again. Check the panel at a
    narrow browser width as well as desktop size; hide **View → Explorer**
    when it covers the map on a narrow screen.
-5. Reload: this initial overlay is a session-only preview. Geographic
-   calibration and saving image placement belong to PBI-110.
+5. Use the movement arrows, Smaller/Larger, and **Image rotation (degrees)**
+   to refine placement. Pan and zoom: the image should follow its geographic
+   position. **Show image on map** brings an offscreen image back into view.
+6. Expand **Calibrate with two points**. For each pair, pick a recognisable
+   image landmark, then its matching map location. The image temporarily hides
+   during map picking. **Cancel picking** restores normal map gestures.
+   Choose well-separated points and apply calibration. Coincident points must
+   produce feedback without changing the previous alignment.
+7. Wait for **Image saved locally**, then reload or open another workspace and
+   return. Image, alignment and opacity should restore. Remove the image and
+   reload to confirm removal persists. Storage failures expose a retry button.
+
+For a reproducible calibration check, import FX-GPX-004 and
+FX-IMG-001-small-route.png, hide **View → Inspector**, and match image pixel
+positions approximately `(614, 163)` and `(266, 868)` to track locations
+`55.638018, 12.574553` and `55.630265, 12.567753` (latitude, longitude).
+The red image route should align with the original 39-point track; the
+supplemental five-point route is not the reference geometry.
+Two points establish a uniform scale and rotation, so the distorted fixture
+cannot align everywhere: perspective correction and warping are deferred.
+
+Run the browser-independent transform tests with `npm run test:logic` from
+`src/RouteTrace.Web` (Node.js 24). Browser tests exercise calibration and storage
+alongside the existing map workflows.
 
 The optional personal Amager image/GPX pair belongs under the Git-ignored
 `tmp/local-fixtures/` directory, never in committed test data.

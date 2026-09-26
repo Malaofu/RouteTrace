@@ -82,6 +82,12 @@ public partial class WorkspacePanel
 
     private async Task RefreshAsync() => savedWorkspaces = await Store.ListAsync();
 
+    public async Task RefreshSavedAsync()
+    {
+        await RefreshAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
     private async Task RunAsync(Func<Task> action)
     {
         isBusy = true;

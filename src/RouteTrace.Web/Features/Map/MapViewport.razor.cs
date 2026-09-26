@@ -8,6 +8,10 @@ public partial class MapViewport
 {
     [Inject] private IJSRuntime JavaScript { get; set; } = null!;
     [Inject] private IOptions<MapMarkerOptions> MarkerOptions { get; set; } = null!;
+    [Parameter] public Guid WorkspaceId { get; set; }
+    [Parameter] public EventCallback<Guid> ImageSaving { get; set; }
+    private LocalImageOverlay? imageOverlay;
+    private bool mapInitialized;
 
     [Parameter]
     public IReadOnlyList<MapDocumentGeometry> Documents { get; set; } = [];
@@ -39,6 +43,7 @@ public partial class MapViewport
     {
         if (!firstRender)
         {
+            if (mapInitialized && imageOverlay is not null) await imageOverlay.InitializeAsync(elementId);
             return;
         }
 
@@ -47,8 +52,10 @@ public partial class MapViewport
             "./generated/mapAdapter.js");
         selfReference = DotNetObjectReference.Create(this);
         await module.InvokeVoidAsync("initialize", elementId, MarkerOptions.Value, selfReference);
+        mapInitialized = true;
         await RenderDocumentAsync(module);
         await RenderEditingAsync(module);
+        if (imageOverlay is not null) await imageOverlay.InitializeAsync(elementId);
     }
 
     [JSInvokable]
@@ -125,7 +132,7 @@ public partial class MapViewport
     protected override async Task OnParametersSetAsync()
     {
         int renderVersion = ++parameterRenderVersion;
-        if (module is { } currentModule)
+        if (mapInitialized && module is { } currentModule)
         {
             await RenderDocumentAsync(currentModule);
             if (renderVersion != parameterRenderVersion) return;

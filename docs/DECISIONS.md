@@ -202,6 +202,20 @@ are disclosed to that external service and its public availability is not
 guaranteed. The UI states this transfer, failures retain the last valid route,
 and a self-hosted compatible endpoint remains possible.
 
+## D-023 — Two-point image alignment and browser-owned image storage
+
+**Decision:** Align image pixels with a similarity transform (translation,
+uniform scale and rotation) in the map adapter's EPSG:3857 coordinates.
+Store the original raster Blob, versioned transform and opacity as an optional
+attachment on the browser-local workspace record, outside its GPX payload.
+
+**Reason:** Two landmark pairs establish a useful map alignment while retaining
+local image handling and keeping map projection details out of the route domain.
+
+**Consequences:** Workspace saves preserve the attachment; deleting a workspace
+removes it. Older records without images remain readable. Perspective/warping
+is deferred, and images/transforms are not included in GPX exports.
+
 ## Decision template
 
 ```markdown

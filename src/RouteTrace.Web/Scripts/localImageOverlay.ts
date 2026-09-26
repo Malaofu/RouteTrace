@@ -1,3 +1,8 @@
+import { createImagePlacement } from "./Map/imagePlacement.js";
+import type { ImageMapBridge } from "./Map/imageMapBridge.js";
+import { validTransform } from "./Map/imageTransform.js";
+import { loadWorkspaceImage, saveWorkspaceImage, type StoredWorkspaceImage } from "./workspaceStorage.js";
+
 const maxBytes = 20 * 1024 * 1024;
 const maxSide = 8192;
 const maxPixels = 24_000_000;
@@ -18,17 +23,51 @@ function isRasterHeader(bytes: Uint8Array, type: string): boolean {
 }
 
 // Only browser-owned File/Blob URLs cross this boundary; image bytes never enter .NET or a network request.
-export function initialize(host: HTMLElement): void {
+export function initialize(host: HTMLElement, map: ImageMapBridge, workspaceId: string, ensureWorkspace: () => Promise<void>): void {
     dispose(host);
     const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
     const opacity = host.querySelector<HTMLInputElement>('input[type="range"]')!;
-    const remove = host.querySelector<HTMLButtonElement>("button")!;
+    const remove = host.querySelector<HTMLButtonElement>("[data-remove]")!;
+    const retry = host.querySelector<HTMLButtonElement>("[data-retry]")!;
+    const saveStatus = host.querySelector<HTMLElement>("[data-save-status]")!;
     const image = host.querySelector<HTMLImageElement>("img")!;
-    const status = host.querySelector<HTMLElement>('[role="status"]')!;
+    const status = host.querySelector<HTMLElement>('p[role="status"]')!;
     const events = new AbortController();
     let currentUrl: string | null = null;
     let generation = 0;
     let cancelPending: (() => void) | null = null;
+    let currentFile: Blob | null = null;
+    let fileName = "";
+    let dimensions = { width: 0, height: 0 };
+    let disposed = false;
+    let saveRevision = 0;
+    let saves = Promise.resolve();
+    let workspaceReady = false;
+    const placement = createImagePlacement(host, image, map, persist);
+
+    function persist(): void {
+        const revision = ++saveRevision;
+        const state: StoredWorkspaceImage | null = currentFile && placement.transform ? {
+            version: 1, blob: currentFile, name: fileName, ...dimensions,
+            transform: { ...placement.transform }, opacity: Number(opacity.value) / 100,
+        } : null;
+        saveStatus.textContent = "Saving image…";
+        retry.hidden = true;
+        saves = saves.then(async () => {
+            if (disposed || revision !== saveRevision) return;
+            try {
+                if (!workspaceReady) { await ensureWorkspace(); workspaceReady = true; }
+                if (disposed || revision !== saveRevision) return;
+                await saveWorkspaceImage(workspaceId, state);
+                if (!disposed && revision === saveRevision) saveStatus.textContent = "Image saved locally.";
+            } catch {
+                if (!disposed && revision === saveRevision) {
+                    saveStatus.textContent = "Image changes are not saved. Browser storage may be unavailable or full. Retry saving before closing.";
+                    retry.hidden = false;
+                }
+            }
+        });
+    }
 
     function clear(): void {
         generation++;
@@ -38,6 +77,8 @@ export function initialize(host: HTMLElement): void {
         image.removeAttribute("src");
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = null;
+        currentFile = null;
+        placement.clear();
         opacity.disabled = true;
         remove.disabled = true;
         input.value = "";
@@ -47,6 +88,10 @@ export function initialize(host: HTMLElement): void {
         const file = input.files?.[0];
         input.value = ""; // Permit selecting the same file again, including after a failed decode.
         if (!file) return;
+        await displayFile(file, file.name);
+    }
+
+    async function displayFile(file: Blob, name: string, saved?: StoredWorkspaceImage): Promise<void> {
         const version = ++generation;
         cancelPending?.();
         cancelPending = null;
@@ -101,10 +146,17 @@ export function initialize(host: HTMLElement): void {
             image.src = url;
             image.hidden = false;
             currentUrl = url;
+            currentFile = file;
+            fileName = name;
+            dimensions = { width, height };
             retained = true;
             if (previous) URL.revokeObjectURL(previous);
             opacity.disabled = false;
-            status.textContent = `${file.name} · ${width} × ${height} pixels`;
+            if (saved) opacity.value = String(saved.opacity * 100);
+            placement.set(width, height, saved?.transform);
+            status.textContent = `${name} · ${width} × ${height} pixels`;
+            if (saved) { placement.fit(); saveStatus.textContent = "Saved image restored."; }
+            else persist();
         } catch (error) {
             if (version === generation) status.textContent = error instanceof Error ? error.message : "Unable to load this image.";
         } finally {
@@ -117,16 +169,35 @@ export function initialize(host: HTMLElement): void {
     input.disabled = false;
     input.addEventListener("change", () => void importFile(), { signal: events.signal });
     opacity.addEventListener("input", () => {
-        image.style.opacity = String(Number(opacity.value) / 100);
+        placement.render();
     }, { signal: events.signal });
+    opacity.addEventListener("change", persist, { signal: events.signal });
+    retry.addEventListener("click", persist, { signal: events.signal });
+    host.querySelector("[data-fit]")!.addEventListener("click", () => placement.fit(), { signal: events.signal });
     remove.addEventListener("click", () => {
         clear();
         status.textContent = "Image removed.";
+        persist();
     }, { signal: events.signal });
     instances.set(host, () => {
         events.abort();
+        disposed = true;
+        placement.dispose();
         clear();
     });
+    input.disabled = true;
+    void loadWorkspaceImage(workspaceId).then(async saved => {
+        if (disposed) return;
+        if (saved) {
+            if (saved.version !== 1 || !(saved.blob instanceof Blob) || !saved.transform || !validTransform(saved.transform)
+                || !Number.isFinite(saved.opacity) || saved.opacity < 0 || saved.opacity > 1) {
+                throw new Error("Invalid saved image placement.");
+            }
+            await displayFile(saved.blob, saved.name, saved);
+        }
+    }).catch(() => {
+        if (!disposed) status.textContent = "The saved image could not be restored. Reimport it, or reopen the workspace when browser storage is available.";
+    }).finally(() => { if (!disposed) input.disabled = false; });
 }
 
 export function dispose(host: HTMLElement): void {

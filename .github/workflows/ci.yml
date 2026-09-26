@@ -48,6 +48,10 @@ jobs:
       - name: Restore
         run: dotnet restore RouteTrace.slnx
 
+      - name: Test image transform logic
+        working-directory: src/RouteTrace.Web
+        run: npm run test:logic
+
       - name: Restore local tools
         run: dotnet tool restore
 

@@ -1,8 +1,21 @@
+import type { ImageTransform } from "./Map/imageTransform.js";
+
+export interface StoredWorkspaceImage {
+    version: 1;
+    blob: Blob;
+    name: string;
+    width: number;
+    height: number;
+    transform: ImageTransform;
+    opacity: number;
+}
+
 interface StoredWorkspaceRecord {
     id: string;
     name: string;
     payload: string;
     updatedAt?: number;
+    image?: StoredWorkspaceImage | null;
 }
 
 interface SavedWorkspaceSummary {
@@ -47,13 +60,49 @@ export async function listWorkspaces(): Promise<SavedWorkspaceSummary[]> {
 export async function saveWorkspace(record: StoredWorkspaceRecord): Promise<void> {
     const database = await openDatabase();
     try {
-        await requestResult(database.transaction(storeName, "readwrite").objectStore(storeName).put({
-            ...record,
-            updatedAt: Date.now(),
-        }));
+        await new Promise<void>((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readwrite");
+            const store = transaction.objectStore(storeName);
+            const request = store.get(record.id);
+            request.onsuccess = () => {
+                try { store.put({ ...record, image: request.result?.image, updatedAt: Date.now() }); }
+                catch (error) { reject(error); transaction.abort(); }
+            };
+            transaction.oncomplete = () => resolve();
+            transaction.onabort = () => reject(transaction.error ?? new Error("Workspace save aborted."));
+            transaction.onerror = () => reject(transaction.error);
+        });
     } finally {
         database.close();
     }
+}
+
+export async function loadWorkspaceImage(id: string): Promise<StoredWorkspaceImage | null> {
+    const database = await openDatabase();
+    try {
+        const record = await requestResult(database.transaction(storeName, "readonly").objectStore(storeName).get(id)) as StoredWorkspaceRecord | undefined;
+        return record?.image ?? null;
+    } finally { database.close(); }
+}
+
+export async function saveWorkspaceImage(id: string, image: StoredWorkspaceImage | null): Promise<void> {
+    const database = await openDatabase();
+    try {
+        await new Promise<void>((resolve, reject) => {
+            const transaction = database.transaction(storeName, "readwrite");
+            const store = transaction.objectStore(storeName);
+            const request = store.get(id);
+            request.onsuccess = () => {
+                const record = request.result as StoredWorkspaceRecord | undefined;
+                if (!record) { transaction.abort(); return; }
+                try { store.put({ ...record, image, updatedAt: Date.now() }); }
+                catch (error) { reject(error); transaction.abort(); }
+            };
+            transaction.oncomplete = () => resolve();
+            transaction.onabort = () => reject(transaction.error ?? new Error("Workspace no longer exists."));
+            transaction.onerror = () => reject(transaction.error);
+        });
+    } finally { database.close(); }
 }
 
 export async function openMostRecentWorkspace(): Promise<string | null> {
