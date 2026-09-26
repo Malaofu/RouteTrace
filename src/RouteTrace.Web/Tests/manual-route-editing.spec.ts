@@ -77,7 +77,7 @@ test("manual route editing supports ordered edits, history, loops, and GPX expor
     await page.goto("/");
     const map = page.getByRole("application", { name: "Interactive route map" });
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     await explorer.locator(".document-explorer__label").first().click({ button: "right" });
     await page.getByRole("menuitem", { name: "Delete" }).click();
     await explorer.click({ button: "right", position: { x: 24, y: 70 } });
@@ -159,7 +159,7 @@ test("an existing segment supports direct insertion, live drag preview, and cont
         if (request.url().startsWith("https://brouter.de/brouter?")) routingRequests++;
     });
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     const segment = explorer.locator(".document-explorer__label", { hasText: "Segment 1" });
@@ -226,7 +226,7 @@ test("an existing segment supports direct insertion, live drag preview, and cont
 
 test("an existing GPX route can enter the same editor", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(structuralGpx);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(structuralGpx);
     await expect(page.getByText(/Imported FX-GPX-005/)).toBeVisible();
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     await explorer.locator(".document-explorer__label", { hasText: "Complete route" }).click({ button: "right" });
@@ -245,7 +245,7 @@ test("routing profile reroutes the route and remembers the latest bicycle mode",
         }
     });
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     const segment = explorer.locator(".document-explorer__label", { hasText: "Segment 1" });
     await segment.click({ button: "right" });
@@ -274,7 +274,7 @@ test("routing failure keeps the last valid geometry and reports the failure", as
         await route.fulfill({ status: 503, contentType: "text/plain", body: "maintenance" });
     });
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     await explorer.locator(".document-explorer__label", { hasText: "Segment 1" }).click({ button: "right" });
     await page.getByRole("menuitem", { name: /Edit/ }).click();
@@ -304,7 +304,7 @@ test("no-route response is distinct from provider failure", async ({ page }) => 
         body: "no track found",
     }));
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     await explorer.locator(".document-explorer__label", { hasText: "Segment 1" }).click({ button: "right" });
     await page.getByRole("menuitem", { name: /Edit/ }).click();
@@ -323,7 +323,7 @@ test("no-route response is distinct from provider failure", async ({ page }) => 
 
 test("escape closes unchanged editing and offers keep or discard after changes", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(minimalTrack);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     const segment = explorer.locator(".document-explorer__label", { hasText: "Segment 1" });
     const beginEditing = async () => {

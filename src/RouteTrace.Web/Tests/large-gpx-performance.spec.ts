@@ -25,7 +25,7 @@ type TimingWindow = Window & {
 };
 
 async function beginImportObservation(page: Page): Promise<void> {
-    await page.locator("input[type=file]").waitFor({ state: "attached" });
+    await page.locator("input[type=file][accept*=gpx]").waitFor({ state: "attached" });
     await page.evaluate(() => {
         const timingWindow = window as TimingWindow;
         const timings: PendingImportTimings = {
@@ -34,7 +34,7 @@ async function beginImportObservation(page: Page): Promise<void> {
             totalMs: null,
         };
         timingWindow.routeTraceImportTimings = timings;
-        document.querySelector("input[type=file]")!.addEventListener(
+        document.querySelector("input[type=file][accept*=gpx]")!.addEventListener(
             "change",
             () => timings.startedAt = performance.now(),
             { capture: true, once: true });
@@ -81,7 +81,7 @@ async function measureImport(browser: Browser): Promise<ImportTimings> {
     await page.route("https://tile.openstreetmap.org/**", route => route.abort());
     await page.goto("/");
     await beginImportObservation(page);
-    await page.locator("input[type=file]").setInputFiles(fixturePath);
+    await page.locator("input[type=file][accept*=gpx]").setInputFiles(fixturePath);
 
     await expect(page.getByText(/6987 point\(s\)/)).toBeVisible({ timeout: 15_000 });
     const timings = await completedImportTimings(page);
@@ -112,7 +112,7 @@ test("loads the full-density GPX within coarse browser budgets", async ({ browse
 test("exports the full-density GPX within the UI budget", async ({ page }) => {
     await page.route("https://tile.openstreetmap.org/**", route => route.abort());
     await page.goto("/");
-    await page.locator("input[type=file]").setInputFiles(fixturePath);
+    await page.locator("input[type=file][accept*=gpx]").setInputFiles(fixturePath);
     await expect(page.getByText(/6987 point\(s\)/)).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole("button", { name: "File", exact: true }).click();
@@ -145,7 +145,7 @@ test("profiles costly GPX features in the browser", async ({ page }) => {
     for (const [name, contents] of variants) {
         await page.goto("/");
         await beginImportObservation(page);
-        await page.locator("input[type=file]").setInputFiles({
+        await page.locator("input[type=file][accept*=gpx]").setInputFiles({
             name: `${name}.gpx`,
             mimeType: "application/gpx+xml",
             buffer: Buffer.from(contents),

@@ -16,6 +16,7 @@
          data-selected-document="@(Selection.WholeDocument ? "true" : "false")"
          data-selected-waypoint-group="@(Selection.WaypointGroup ? "true" : "false")">
     </div>
+    <LocalImageOverlay />
     @if (hoveredWaypoint is not null)
     {
         <aside class="map-poi-tooltip" role="tooltip" style="left: @(hoveredWaypoint.Left)px; top: @(hoveredWaypoint.Top)px; --map-poi-pin-height: @(HoveredPinHeight())px">

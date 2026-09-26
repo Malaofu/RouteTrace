@@ -34,7 +34,7 @@ test("picker and drop imports use the same workflow and feedback", async ({ page
     const contents = fs.readFileSync(fixturePath, "utf8");
     await page.goto("/");
 
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     const feedback = `Imported ${path.basename(fixturePath)}: 3 point(s).`;
     await expect(page.getByText(feedback)).toBeVisible();
 
@@ -47,7 +47,7 @@ test("picker and drop imports use the same workflow and feedback", async ({ page
 
 test("an invalid dropped file preserves the valid workspace", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
 
     const transfer = await droppedFile(page, "invalid.gpx", "not GPX");

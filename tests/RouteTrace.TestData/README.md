@@ -1,7 +1,30 @@
-# GPX test fixtures
+# Test fixtures
 
-These files support PBI-030 parser tests. They contain no account identifiers,
+These files support parser, editing, and image-overlay tests. They contain no account identifiers,
 tokens, or private start/end locations.
+
+## Image fixtures and paired route
+
+- **FX-IMG-001-small-route.png:** User-supplied digital map with a distinct red
+  route, labels, POI markers and path crossings. Expected size: 816 × 995.
+- **FX-IMG-003-distorted-route.png:** User-supplied distorted version of the
+  small map. Expected size: 900 × 800. Tests import of distorted raster content;
+  perspective correction is outside PBI-110's transform scope.
+- **FX-PAIR-001:** Reuse FX-IMG-001-small-route.png with the original 39-point
+  track in FX-GPX-004-gpx-studio-supplemented.gpx. The supplemental route is
+  parser coverage, not the reference geometry for tracing.
+- **Provenance and sanitisation:** Supplied by the user for project tests on
+  2026-09-26. The small map depicts the existing purpose-created test route;
+  no private start/end marker or account identifier is shown. Images are copied
+  unchanged; retain source imagery attribution when distributing fixtures.
+- **FX-IMG-002 (local only):** `tmp/local-fixtures/FX-IMG-002-amager.png` and
+  `tmp/local-fixtures/Amager_rundt.gpx` are an additional realistic pair.
+  They contain personal route/start-location information and must remain in
+  Git-ignored storage. The optional local browser test skips when absent.
+  The small map also supplies repeatable labels, markers, crossing paths and
+  anti-aliased edge coverage without requiring personal files in CI.
+- Browser tests derive JPEG/WebP variants and generate invalid/oversize
+  boundary probes at runtime; these supplement the supplied visual fixtures.
 
 `gpx-1.1.xsd` is the official Topografix GPX 1.1 schema downloaded from
 `https://www.topografix.com/GPX/1/1/gpx.xsd` for offline export validation.

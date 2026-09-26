@@ -1,40 +1,40 @@
 # Project status
 
-**Phase:** Manual route editing
+**Phase:** Image-assisted route editing
 
-**Current PBI:** PBI-090 — Bicycle routing between anchors
+**Current PBI:** PBI-100 — Local image import and overlay (complete)
 
-**Last updated:** 2026-08-20
+**Last updated:** 2026-09-26
 
 ## Current state
 
-- PBI-090 is complete. Routes and track segments distinguish persisted editing
-  anchors from replaceable, non-interactive geometry points.
-- GPX import heuristically promotes endpoints and significant direction changes
-  to anchors; GPX export remains standard point geometry without app metadata.
-- Adding, inserting, moving, or deleting an anchor recalculates only affected
-  legs through the configurable BRouter adapter. The editor offers Cycling,
-  Gravel, and MTB modes and remembers the latest browser-local selection.
-- Changing routing mode recalculates every anchor-to-anchor leg. Direction
-  arrows are screen-spaced and capped so dense geometry does not hide anchors.
-- Routing progress, no-route, and provider-failure states are visible. A failed
-  multi-leg edit does not replace the last valid geometry.
-- Workspace schema 4 preserves anchor indices outside GPX and reads schemas
-  1–3 with heuristic anchor migration.
-- The editor discloses that edited anchor coordinates are sent to brouter.de;
-  no browser credential is required.
+- Route image controls import, replace, fade, and remove a browser-local raster
+  overlay. Pointer gestures pass through the image to the map.
+- PNG, JPEG, WebP, GIF, BMP and AVIF are accepted when browser decoding succeeds.
+  Validation checks type/signature, non-empty content, a 20 MiB file limit,
+  8,192 pixels per side, and 24 megapixels. Invalid replacements preserve the
+  existing image; removal, replacement and disposal release blob URLs.
+- The overlay is a viewport preview for this session. Calibration and saved
+  image placement remain PBI-110 work; routed tracing remains PBI-120 work.
+- Small and distorted image fixtures are in TestData. The personal Amager
+  image/GPX pair is in Git-ignored `tmp/local-fixtures/`. Fixture provenance
+  and the small map/FX-GPX-004 pairing are documented in the TestData README.
+- Frontend generation precedes static-asset fingerprinting so new or changed
+  scripts have matching browser integrity metadata on the first build.
 
 ## Verification
 
-- Formatting, strict TypeScript, warning-free build, and WebAssembly AOT
+- Formatting, strict TypeScript, warning-free .NET build and WebAssembly AOT
   publish: passed.
-- Automated tests: 94 .NET and 28 AOT-published Playwright passed; zero failed.
-- Full-density import/export performance scenarios passed in the published app.
-- Live BRouter checks returned bicycle GeoJSON for `fastbike`, `gravel`, and
-  `mtb` using synthetic Copenhagen coordinates.
+- Automated tests: 94 .NET and 33 AOT-published Playwright passed; zero failed.
+- Browser coverage includes invalid/oversized dimensions, JPEG/WebP variants,
+  replacement, removal, disposal during loading, map dragging, and local Amager.
+- Desktop and narrow screenshots inspected; narrow controls exercised with
+  View → Explorer hidden. Repeatable manual steps are recorded in README.md.
 
 **Blockers:** None.
 
 ## Next action
 
-- Select the next PBI explicitly; do not start it implicitly.
+- Await explicit selection of PBI-110. Its image fixtures and PBI-120's
+  image/GPX pair are available; neither PBI has been started.

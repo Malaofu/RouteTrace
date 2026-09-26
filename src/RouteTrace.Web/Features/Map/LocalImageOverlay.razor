@@ -1,0 +1,45 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JavaScript
+
+<div class="local-image-overlay" @ref="host">
+    <img class="local-image-overlay__image" alt="Imported route reference" hidden />
+    <details class="local-image-overlay__controls">
+        <summary>Route image</summary>
+        <label>Import or replace image
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" disabled />
+        </label>
+        <small>Local only · PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MiB and 24 megapixels (8,192 pixels per side).</small>
+        <small>Image placement is a preview and is not saved with the workspace.</small>
+        <p role="status" aria-live="polite"></p>
+        <label>Image opacity
+            <input type="range" min="0" max="100" value="60" disabled />
+        </label>
+        <button type="button" disabled>Remove image</button>
+    </details>
+</div>
+
+@code {
+    private ElementReference host;
+    private IJSObjectReference? module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        module = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./generated/localImageOverlay.js");
+        await module.InvokeVoidAsync("initialize", host);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("dispose", host);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Browser teardown already releases its resources.
+        }
+    }
+}

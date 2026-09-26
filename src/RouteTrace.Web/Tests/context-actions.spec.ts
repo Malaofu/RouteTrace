@@ -24,7 +24,7 @@ async function storedWorkspacePayload(page: import("@playwright/test").Page): Pr
 
 test("context actions follow selection, pointer position, and outside dismissal", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
 
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     await expect(explorer.getByRole("button", { name: "More actions" })).toHaveCount(0);
@@ -73,7 +73,7 @@ test("context actions follow selection, pointer position, and outside dismissal"
 test("explorer context menus create and delete the document route segment hierarchy", async ({ page }) => {
     await page.goto("/");
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     await explorer.locator(".document-explorer__label").first().click({ button: "right" });
     await page.getByRole("menuitem", { name: "Delete" }).click();
     const explorerBox = await explorer.boundingBox();
@@ -116,7 +116,7 @@ test("explorer context menus create and delete the document route segment hierar
 
 test("effective colour strips update and child colours can reset to their parent", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     const explorer = page.getByRole("complementary", { name: "Document explorer" });
     const labels = explorer.locator(".document-explorer__label");
     const trackRow = labels.nth(1).locator("..");
@@ -138,7 +138,7 @@ test("effective colour strips update and child colours can reset to their parent
 
 test("context menu remains keyboard accessible without an overflow button", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     const documentLabel = page.getByRole("complementary", { name: "Document explorer" }).locator(".document-explorer__label").first();
     await documentLabel.focus();
     await page.keyboard.press("Shift+F10");

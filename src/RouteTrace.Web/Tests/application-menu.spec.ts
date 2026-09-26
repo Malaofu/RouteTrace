@@ -16,7 +16,7 @@ test("file menu exposes availability and keyboard dismissal", async ({ page }) =
     await expect(page.getByRole("menu")).toBeHidden();
     await expect(fileButton).toBeFocused();
 
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
 
     const menuBox = await page.locator(".application-menu").boundingBox();
@@ -36,7 +36,7 @@ test("file menu exposes availability and keyboard dismissal", async ({ page }) =
 
 test("View menu toggles the inspector through menu and keyboard", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     const inspector = page.getByRole("complementary", { name: "GPX inspector" });
     const explorer = page.getByLabel("Document explorer");
     await expect(inspector).toBeVisible();
@@ -62,7 +62,7 @@ test("View menu toggles the inspector through menu and keyboard", async ({ page 
 
 test("successful import notice dismisses automatically", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
 
     const notice = page.getByText(/Imported FX-GPX-001/);
     await expect(notice).toBeVisible();
@@ -71,7 +71,7 @@ test("successful import notice dismisses automatically", async ({ page }) => {
 
 test("menu and keyboard exports use the same filename", async ({ page }) => {
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
 
     const shortcutDownload = page.waitForEvent("download");

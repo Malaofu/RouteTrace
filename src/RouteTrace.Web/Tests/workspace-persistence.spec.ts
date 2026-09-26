@@ -6,7 +6,7 @@ const fixtures = path.resolve(process.cwd(), "../../tests/RouteTrace.TestData");
 test("automatically restores a multi-document workspace after reload", async ({ page }) => {
     await page.goto("/");
 
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"][accept*=".gpx"]');
     await fileInput.setInputFiles(path.join(fixtures, "FX-GPX-001-minimal-track.gpx"));
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
     await fileInput.setInputFiles(path.join(fixtures, "FX-GPX-003-multiple-tracks-segments.gpx"));

@@ -142,6 +142,23 @@ Verify the following after map-shell changes:
 7. Auto follows the operating-system colour preference, including changes made
    while the application is open.
 
+## Manual image-overlay verification
+
+1. Open **Route image** at the bottom-left of the map and choose a supplied
+   PNG/JPEG/WebP fixture. Confirm it appears without an upload request.
+2. Change **Image opacity**, then drag and zoom over the image. Map gestures
+   should continue working; collapse the controls when more space is needed.
+3. Replace it with the distorted fixture. Try an invalid or oversized file:
+   feedback should explain the problem and preserve the previous image.
+4. Remove the image, then import the same file again. Check the panel at a
+   narrow browser width as well as desktop size; hide **View → Explorer**
+   when it covers the map on a narrow screen.
+5. Reload: this initial overlay is a session-only preview. Geographic
+   calibration and saving image placement belong to PBI-110.
+
+The optional personal Amager image/GPX pair belongs under the Git-ignored
+`tmp/local-fixtures/` directory, never in committed test data.
+
 ## License
 
 Route Trace is available under the [MIT License](LICENSE).

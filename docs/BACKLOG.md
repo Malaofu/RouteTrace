@@ -712,7 +712,7 @@ every calculated point.
 
 ## PBI-100 — Local image import and overlay
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Display a user-supplied route image above the map without uploading it.
 

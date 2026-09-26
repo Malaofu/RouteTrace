@@ -11,7 +11,7 @@ test("loads marker assets configured through app settings", async ({ page }) => 
         if (match && response.ok()) loadedMarkers.add(match[1]);
     });
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(
         path.join(fixtures, "FX-GPX-004-gpx-studio-supplemented.gpx"));
     await expect(page.getByText(/Imported FX-GPX-004/)).toBeVisible();
 
@@ -28,7 +28,7 @@ test("loads marker assets configured through app settings", async ({ page }) => 
 test("manages three visible documents independently", async ({ page }) => {
     await page.route("https://tile.openstreetmap.org/**", route => route.abort());
     await page.goto("/");
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"][accept*=".gpx"]');
     for (const file of [
         "FX-GPX-001-minimal-track.gpx",
         "FX-GPX-003-multiple-tracks-segments.gpx",
@@ -66,7 +66,7 @@ test("selecting a small document does not reprocess unchanged large geometry", a
     test.slow();
     await page.route("https://tile.openstreetmap.org/**", route => route.abort());
     await page.goto("/");
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"][accept*=".gpx"]');
     await fileInput.setInputFiles(path.join(fixtures, "FX-GPX-002-a-strava-wahoo-full-density-sanitised.gpx"));
     await expect(page.getByText(/Imported FX-GPX-002-a/)).toBeVisible();
     await fileInput.setInputFiles(path.join(fixtures, "FX-GPX-001-minimal-track.gpx"));
@@ -90,7 +90,7 @@ test("selecting a small document does not reprocess unchanged large geometry", a
 test("explorer shows the semantic GPX hierarchy without individual track points", async ({ page }) => {
     await page.route("https://tile.openstreetmap.org/**", route => route.abort());
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(path.join(fixtures, "FX-GPX-005-full-schema-surface.gpx"));
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(path.join(fixtures, "FX-GPX-005-full-schema-surface.gpx"));
 
     const explorer = page.getByLabel("Document explorer");
     await expect(explorer.getByText("Complete track", { exact: false })).toBeVisible();

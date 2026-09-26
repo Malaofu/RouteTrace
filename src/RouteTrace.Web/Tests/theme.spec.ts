@@ -97,7 +97,7 @@ test("theme selection persists and auto follows the system preference", async ({
 test("application chrome and dialogs follow the selected theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(fixturePath);
     await expect(page.getByText(/Imported FX-GPX-001/)).toBeVisible();
 
     const light = await chromeThemeStyles(page);

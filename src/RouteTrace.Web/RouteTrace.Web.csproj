@@ -24,9 +24,11 @@
     <ProjectReference Include="..\RouteTrace.Core\RouteTrace.Core.csproj" />
   </ItemGroup>
 
-  <Target Name="BuildFrontend" BeforeTargets="ResolveScopedCssInputs">
+  <Target Name="BuildFrontend" BeforeTargets="ResolveProjectStaticWebAssets;ResolveScopedCssInputs">
     <Exec Command="npm run build" />
     <ItemGroup>
+      <!-- Include newly generated assets before the SDK computes integrity hashes. -->
+      <Content Include="wwwroot\generated\**\*" Exclude="@(Content)" />
       <_GeneratedScopedCss Include=".generated\scopedcss-input\**\*.razor.css" />
       <ScopedCssInput Include="@(_GeneratedScopedCss)">
         <RazorComponent>%(RecursiveDir)%(Filename)</RazorComponent>
