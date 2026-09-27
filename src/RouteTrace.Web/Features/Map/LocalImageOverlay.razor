@@ -3,13 +3,14 @@
 
 <div class="local-image-overlay" data-workspace-id="@WorkspaceId" @ref="host">
     <img class="local-image-overlay__image" alt="Imported route reference" hidden />
+    <div class="local-image-overlay__markers" aria-hidden="true"></div>
     <details class="local-image-overlay__controls">
         <summary>Route image</summary>
         <label>Import or replace image
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" disabled />
         </label>
         <small>Local only · PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MiB and 24 megapixels (8,192 pixels per side).</small>
-        <small>Image and alignment are saved only in this browser. Two-point calibration supports position, uniform scale and rotation; perspective and warping are not supported.</small>
+        <small>Image and alignment are saved only in this browser. Calibrate simple alignment, stretch/skew or perspective. Curved paper, lens correction and local warping are not supported.</small>
         <p role="status" data-image-status aria-live="polite"></p>
         <label>Image opacity
             <input type="range" min="0" max="100" value="60" disabled />
@@ -29,23 +30,39 @@
             </div>
             <label>Image rotation (degrees)<input data-rotation type="number" step="0.5" value="0" /></label>
             <button type="button" data-fit>Show image on map</button>
-            <details>
-                <summary>Calibrate with two points</summary>
-                <small>Choose two well-separated landmarks on the image and their matching locations on the map. Cancel picking to pan or zoom between selections.</small>
-                @for (int i = 0; i < 2; i++)
-                {
-                    <div class="local-image-overlay__buttons">
-                        <button type="button" data-pick="image" data-point="@i">Pick image point @(i + 1)</button>
-                        <button type="button" data-pick="map" data-point="@i">Pick map point @(i + 1)</button>
-                    </div>
-                    <small data-point-status="@i"></small>
-                }
-                <button type="button" data-calibrate>Apply calibration</button>
-                <button type="button" data-cancel-pick>Cancel picking</button>
-                <p role="status" data-calibration-status></p>
-            </details>
+            <button type="button" data-open-calibration>Calibrate image</button>
         </fieldset>
     </details>
+    <section class="image-calibration" aria-label="Image calibration" hidden>
+        <div class="image-calibration__heading">
+            <strong>Image calibration</strong>
+            <label>Alignment model
+                <select data-calibration-model>
+                    <option value="similarity">Simple alignment (2+ pairs)</option>
+                    <option value="affine">Stretch/skew (3+ pairs)</option>
+                    <option value="projective">Perspective correction (4+ pairs)</option>
+                </select>
+            </label>
+        </div>
+        <div class="image-calibration__source" data-source-view>
+            <img alt="Image landmarks" draggable="false" />
+            <div data-source-markers aria-hidden="true"></div>
+        </div>
+        <div class="image-calibration__pairs" data-pairs></div>
+        <div class="image-calibration__actions">
+            <button type="button" data-add-pair>Add pair</button>
+            <button type="button" data-cancel-pick>Cancel picking</button>
+            <button type="button" data-calibration-fit>Show image on map</button>
+        </div>
+        <p role="status" data-calibration-status aria-live="polite"></p>
+        <small data-fit-error>Fit error is not guaranteed map accuracy. Check independent landmarks.</small>
+        <div class="image-calibration__actions">
+            <button type="button" data-preview>Preview</button>
+            <button type="button" data-calibrate>Apply calibration</button>
+            <button type="button" data-cancel-calibration>Cancel</button>
+            <button type="button" data-undo-calibration disabled>Undo calibration</button>
+        </div>
+    </section>
 </div>
 
 @code {

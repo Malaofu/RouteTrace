@@ -11,7 +11,7 @@ export interface ImageMapBridge {
     size(): Point;
     settle(): void;
     subscribe(render: () => void): () => void;
-    fit(points: Point[]): void;
+    fit(points: Point[], padding?: [number, number, number, number]): void;
 }
 
 export function imageMapBridge(map: OlMap): ImageMapBridge {
@@ -23,10 +23,10 @@ export function imageMapBridge(map: OlMap): ImageMapBridge {
         size: () => map.getSize() as Point,
         settle: () => { map.getView().cancelAnimations(); map.renderSync(); },
         subscribe: render => { const key = map.on("postrender", render); return () => unByKey(key); },
-        fit: points => {
+        fit: (points, padding = [60, 60, 60, 60]) => {
             map.getView().cancelAnimations();
             map.getView().fit([Math.min(...points.map(p => p[0])), Math.min(...points.map(p => p[1])),
-                Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))], { padding: [60, 60, 60, 60], maxZoom: 20 });
+                Math.max(...points.map(p => p[0])), Math.max(...points.map(p => p[1]))], { padding, maxZoom: 20 });
         },
     };
 }

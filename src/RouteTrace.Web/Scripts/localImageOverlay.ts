@@ -1,6 +1,7 @@
 import { createImagePlacement } from "./Map/imagePlacement.js";
 import type { ImageMapBridge } from "./Map/imageMapBridge.js";
-import { validTransform } from "./Map/imageTransform.js";
+import { validTransform, validateExtent } from "./Map/imageTransform.js";
+import { validCalibration } from "./Map/imageCalibration.js";
 import { loadWorkspaceImage, saveWorkspaceImage, type StoredWorkspaceImage } from "./workspaceStorage.js";
 
 const maxBytes = 20 * 1024 * 1024;
@@ -48,7 +49,7 @@ export function initialize(host: HTMLElement, map: ImageMapBridge, workspaceId: 
     function persist(): void {
         const revision = ++saveRevision;
         const state: StoredWorkspaceImage | null = currentFile && placement.transform ? {
-            version: 1, blob: currentFile, name: fileName, ...dimensions,
+            version: 2, blob: currentFile, name: fileName, ...dimensions, calibration: placement.calibration,
             transform: { ...placement.transform }, opacity: Number(opacity.value) / 100,
         } : null;
         saveStatus.textContent = "Saving image…";
@@ -142,6 +143,7 @@ export function initialize(host: HTMLElement, map: ImageMapBridge, workspaceId: 
             if (width < 1 || height < 1 || width > maxSide || height > maxSide || width * height > maxPixels) {
                 throw new Error("Image dimensions exceed the limit: 8,192 pixels per side and 24 megapixels. Resize the image and try again.");
             }
+            if (saved) validateExtent(saved.transform, width, height);
             const previous = currentUrl;
             image.src = url;
             image.hidden = false;
@@ -153,7 +155,7 @@ export function initialize(host: HTMLElement, map: ImageMapBridge, workspaceId: 
             if (previous) URL.revokeObjectURL(previous);
             opacity.disabled = false;
             if (saved) opacity.value = String(saved.opacity * 100);
-            placement.set(width, height, saved?.transform);
+            placement.set(width, height, saved?.transform, saved?.calibration);
             status.textContent = `${name} · ${width} × ${height} pixels`;
             if (saved) { placement.fit(); saveStatus.textContent = "Saved image restored."; }
             else persist();
@@ -189,7 +191,8 @@ export function initialize(host: HTMLElement, map: ImageMapBridge, workspaceId: 
     void loadWorkspaceImage(workspaceId).then(async saved => {
         if (disposed) return;
         if (saved) {
-            if (saved.version !== 1 || !(saved.blob instanceof Blob) || !saved.transform || !validTransform(saved.transform)
+            if (![1, 2].includes(saved.version) || !(saved.blob instanceof Blob) || !saved.transform || !validTransform(saved.transform)
+                || (saved.version === 2 && (!saved.calibration || !validCalibration(saved.calibration)))
                 || !Number.isFinite(saved.opacity) || saved.opacity < 0 || saved.opacity > 1) {
                 throw new Error("Invalid saved image placement.");
             }

@@ -1,12 +1,14 @@
 import type { ImageTransform } from "./Map/imageTransform.js";
+import type { Calibration } from "./Map/imageCalibration.js";
 
 export interface StoredWorkspaceImage {
-    version: 1;
+    version: 1 | 2;
     blob: Blob;
     name: string;
     width: number;
     height: number;
     transform: ImageTransform;
+    calibration?: Calibration;
     opacity: number;
 }
 

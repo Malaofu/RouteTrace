@@ -8,8 +8,8 @@ expected content are recorded below.
 - **FX-IMG-001-small-route.png:** User-supplied digital map with a distinct red
   route, labels, POI markers and path crossings. Expected size: 816 × 995.
 - **FX-IMG-003-distorted-route.png:** User-supplied distorted version of the
-  small map. Expected size: 900 × 800. Tests import of distorted raster content;
-  perspective correction is outside PBI-110's transform scope.
+  small map. Expected size: 900 × 800. Used for perspective calibration as well
+  as raster import.
 - **FX-PAIR-001:** Reuse FX-IMG-001-small-route.png with the original 39-point
   track in FX-GPX-004-gpx-studio-supplemented.gpx. The supplemental route is
   parser coverage, not the reference geometry for tracing.
@@ -21,6 +21,31 @@ expected content are recorded below.
   and matching 778-point GPX track; an additional FX-PAIR-001 example.
 - Browser tests derive JPEG/WebP variants and generate invalid/oversize
   boundary probes at runtime; these supplement the supplied visual fixtures.
+
+### PBI-111 calibration annotations
+
+`PBI-111-landmarks.json` annotates the unchanged, user-supplied distorted image
+in source pixels (origin at the top left). Four control landmarks span the
+route's north/south and east/west extent. Coordinates come directly from the
+original track; track indices are zero-based. Five independent checks use the
+other route endpoint and the four supplied waypoint marker tips. Check points
+are never part of the four-point acceptance fit. The extra-pair test adds only
+the endpoint; the four waypoint checks remain independent.
+
+Annotations were read visually on 2026-09-27, with magnified inspection of the
+southern marker tips. They are approximate raster correspondences, not surveyed
+ground truth. No source pixels, GPX coordinates or personal data were changed.
+Maximum per-check tolerances are 12 source-image pixels and 15 ground metres,
+allowing for stroke width, marker-tip reading and extrapolation beyond the
+narrow route footprint. These are fixture-specific limits, not promised map
+accuracy. Ground error is local Web Mercator distance corrected by the cosine
+of landmark latitude. Fit residuals are inverse-mapped source-pixel distances;
+the overall value is RMS over enabled pairs. An 8-pixel residual triggers an
+inspection warning, not rejection or automatic exclusion.
+
+The logic tests also exercise exact mathematical correspondences without
+inventing or substituting raster/device fixtures. Curved paper deformation,
+lens correction and arbitrary local warping are outside this fixture's scope.
 
 `gpx-1.1.xsd` is the official Topografix GPX 1.1 schema downloaded from
 `https://www.topografix.com/GPX/1/1/gpx.xsd` for offline export validation.

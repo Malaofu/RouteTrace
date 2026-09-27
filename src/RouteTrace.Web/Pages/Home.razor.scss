@@ -49,6 +49,13 @@
   min-height: 0;
 }
 
+// Calibration keeps both views available without changing saved panel preferences.
+.home-workspace:has(.image-calibration:not([hidden])) {
+  ::deep .gpx-inspector,
+  ::deep .document-explorer,
+  ::deep .workspace-panel { display: none; }
+}
+
 @media (max-width: 52rem) {
   .home-workspace { display: block; }
   .home-workspace__map { width: 100%; height: 100%; }

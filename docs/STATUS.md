@@ -2,39 +2,38 @@
 
 **Phase:** Image-assisted route editing
 
-**Current PBI:** PBI-110 — Image placement and calibration (complete)
+**Current PBI:** PBI-111 — Multi-point and perspective image calibration (complete)
 
 **Last updated:** 2026-09-27
 
 ## Current state
 
-- Images support geographic translation, uniform scale, rotation and opacity.
-  Two image/map landmark pairs establish alignment; degenerate pairs are rejected.
-- The overlay follows map pan/zoom. Collapsible controls support fine adjustments,
-  point picking, cancellation, and bringing the image back into view.
-- Image bytes and placement persist only in the browser with their workspace.
-  Ordinary route saves preserve them; switching workspaces restores the correct
-  image, and removal/deletion persists. Save failures provide feedback and retry.
-- Projection conversions and image-transform math stay outside Razor components
-  and the route domain. GPX remains independent of image data.
-- Perspective correction and warping are explicitly deferred.
+- Image calibration supports simple alignment, stretch/skew and perspective,
+  fitting all enabled pairs. Pairs can be added, re-picked, removed or excluded.
+- Numbered image/map markers, per-pair errors and overall fit error support
+  repair. Distribution/conflict warnings retain every pair; invalid transforms
+  leave the last applied alignment intact. Preview, apply, cancel and undo work.
+- A separate calibration workspace keeps the map and primary actions accessible
+  on desktop and narrow screens; other panels return when calibration closes.
+- Transform model and editable pairs persist locally. Existing two-point image
+  attachments retain their placement. Rendering and pixel conversion share the
+  same transform; route-domain models and GPX remain independent of image data.
+- Curved paper deformation, lens correction and local warping remain out of scope.
 
 ## Verification
 
 - Warning-free .NET build, strict TypeScript, formatting and WebAssembly AOT
-  publish: passed.
-- Automated tests: 94 .NET, 5 transform-logic and 38 AOT-published browser tests
-  passed; zero failed. CI includes the new transform tests.
-- Browser checks cover calibration, refinement, reload/switch/delete, storage
-  failure/retry, navigation cleanup, and existing routing/GPX performance.
-- Supplied small image calibrated against two known FX-GPX-004 track locations;
-  alignment and desktop/narrow screenshots inspected. README records the exact
-  landmarks and repeatable manual verification steps.
+  publish passed. Automated tests: 94 .NET, 14 transform/calibration logic and
+  41 AOT-published browser checks passed; zero unresolved failures.
+- Four supplied-fixture control points align five independent checks within
+  documented 12-pixel / 15-metre limits; maximum error is 11.90 pixels / 13.93 m.
+- Browser coverage includes repair/exclusion, preview/cancel/undo, legacy loading,
+  persistence, pan/zoom rendering, storage retry and existing routing/GPX checks.
+- Corrected fixture overlay and desktop/narrow screenshots inspected. README
+  records repeatable manual checks; fixture annotations document tolerances.
 
 **Blockers:** None.
 
 ## Next action
 
-- Await explicit selection of PBI-111 for multi-point/perspective calibration,
-  followed by optional PBI-112 automatic alignment and PBI-120 manual tracing.
-  PBI-175 redesigns the complete workflow after PBI-170. CURRENT_PBI.md is unchanged.
+- Await explicit selection of another PBI. CURRENT_PBI.md remains PBI-111.

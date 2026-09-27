@@ -752,7 +752,7 @@ every calculated point.
 
 ## PBI-111 — Multi-point and perspective image calibration
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Align imperfect screenshots and flat photographed/scanned maps using
 multiple landmark pairs, including correction of perspective distortion.

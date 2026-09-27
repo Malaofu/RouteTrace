@@ -61,7 +61,7 @@ behaviour in `tests/RouteTrace.TestData/README.md`.
 | PBI-076         | FX-ELE-001                                     | Ask only if it is absent. |
 | PBI-080–PBI-090 | None                                           | State that none are needed. Real routing locations may be suggested but are not file fixtures. |
 | PBI-100–PBI-110 | FX-IMG-001, FX-IMG-002, FX-IMG-003             | Ask before image validation/calibration tests. |
-| PBI-111         | Reuse FX-IMG-001–003 and the FX-PAIR-001 reference; annotate control/check landmarks | Existing images are available. Identify at least four well-distributed matched landmarks and independent check landmarks before choosing perspective-fit tolerances; approved known-transform variants may supplement them. |
+| PBI-111         | Reuse FX-IMG-001–003 and the FX-PAIR-001 reference | Available. `tests/RouteTrace.TestData/PBI-111-landmarks.json` records four control and five independent check landmarks on FX-IMG-003; its README documents provenance and fixture-specific tolerances. |
 | PBI-112         | FX-ALIGN-001, reuse FX-IMG-001–003             | Reference crops and correspondence annotations are needed before matcher evaluation or threshold selection. Existing overlays alone do not establish automatic-alignment ground truth. |
 | PBI-120         | FX-PAIR-001                                    | Ask before acceptance testing of the complete tracing workflow. |
 | PBI-130–PBI-150 | FX-IMG-001, FX-IMG-002, FX-PAIR-001            | Ask before choosing tolerances or acceptance thresholds. |

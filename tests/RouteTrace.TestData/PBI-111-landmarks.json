@@ -1,0 +1,20 @@
+{
+  "image": "FX-IMG-003-distorted-route.png",
+  "reference": "FX-GPX-004-gpx-studio-supplemented.gpx",
+  "width": 900,
+  "height": 800,
+  "controlPoints": [
+    { "name": "Northern road endpoint", "trackIndex": 0, "image": [650, 144], "latitude": 55.638018, "longitude": 12.574553 },
+    { "name": "Southern return bend", "trackIndex": 16, "image": [369, 738], "latitude": 55.629708, "longitude": 12.570559 },
+    { "name": "Southwestern corner", "trackIndex": 22, "image": [218, 727], "latitude": 55.630265, "longitude": 12.567753 },
+    { "name": "Northwestern sharp bend", "trackIndex": 31, "image": [494, 151], "latitude": 55.638117, "longitude": 12.5721 }
+  ],
+  "checkPoints": [
+    { "name": "Northern path endpoint", "trackIndex": 38, "image": [554, 142], "latitude": 55.638148, "longitude": 12.57304 },
+    { "name": "Golf Course marker tip", "image": [399, 415], "latitude": 55.634771, "longitude": 12.570824 },
+    { "name": "Trees marker tip", "image": [246, 624], "latitude": 55.631898, "longitude": 12.568307 },
+    { "name": "Parking marker tip", "image": [619, 85], "latitude": 55.638719, "longitude": 12.573981 },
+    { "name": "Shopping marker tip", "image": [729, 613], "latitude": 55.631066, "longitude": 12.577006 }
+  ],
+  "tolerance": { "maximumImagePixels": 12, "maximumGroundMetres": 15 }
+}

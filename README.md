@@ -156,11 +156,18 @@ Verify the following after map-shell changes:
 5. Use the movement arrows, Smaller/Larger, and **Image rotation (degrees)**
    to refine placement. Pan and zoom: the image should follow its geographic
    position. **Show image on map** brings an offscreen image back into view.
-6. Expand **Calibrate with two points**. For each pair, pick a recognisable
-   image landmark, then its matching map location. The image temporarily hides
-   during map picking. **Cancel picking** restores normal map gestures.
-   Choose well-separated points and apply calibration. Coincident points must
-   produce feedback without changing the previous alignment.
+6. Choose **Calibrate image** to open a separate calibration workspace. Other
+   panels temporarily hide to keep the map accessible. Choose **Simple alignment**
+   (two pairs), **Stretch/skew** (three non-collinear pairs) or **Perspective
+   correction** (four pairs in general position). Additional pairs all contribute.
+   Pick a landmark in the source image or overlay, then its matching map location;
+   the overlay hides during map picking. **Cancel picking** allows map navigation.
+   Numbered markers identify each pair. Re-pick to repair, uncheck to exclude
+   temporarily, or remove a pair. **Preview** reports per-pair and overall fit
+   error in source pixels; this is not guaranteed map accuracy. **Apply calibration**
+   saves the alignment and editable pairs. **Cancel** discards unapplied changes;
+   **Undo calibration** restores the previous applied alignment and pairs.
+   Degenerate input must leave the previous alignment intact with feedback.
 7. Wait for **Image saved locally**, then reload or open another workspace and
    return. Image, alignment and opacity should restore. Remove the image and
    reload to confirm removal persists. Storage failures expose a retry button.
@@ -171,8 +178,16 @@ positions approximately `(614, 163)` and `(266, 868)` to track locations
 `55.638018, 12.574553` and `55.630265, 12.567753` (latitude, longitude).
 The red image route should align with the original 39-point track; the
 supplemental five-point route is not the reference geometry.
-Two points establish a uniform scale and rotation, so the distorted fixture
-cannot align everywhere: perspective correction and warping are deferred.
+For perspective verification, use FX-IMG-003-distorted-route.png and the four
+control pairs in `tests/RouteTrace.TestData/PBI-111-landmarks.json`. Check the
+five independent landmarks against its documented 12-pixel / 15-metre limits;
+do not use only the fitted points to judge accuracy. Add another pair and preview
+to confirm it contributes; deliberately misplace it, inspect its error, and
+repair or exclude it. Try three collinear pairs in stretch/skew mode to check
+rejection. Reload after applying and verify that the model and pairs are editable.
+On a narrow viewport, verify that the map remains available above the editor and
+apply/cancel remain visible. Existing two-point workspaces retain their placement.
+Non-planar paper deformation, lens correction and local warping remain out of scope.
 
 Run the browser-independent transform tests with `npm run test:logic` from
 `src/RouteTrace.Web` (Node.js 24). Browser tests exercise calibration and storage

@@ -266,6 +266,15 @@ stable IDs, active document, and durable presentation settings. Do not persist
 raw component state or derived map features. Schema migrations can then be
 applied when reopening an older workspace.
 
+Browser-owned image attachments use a versioned pixel-to-Web-Mercator transform
+and editable control pairs, separate from the route payload. Version 2 supports
+similarity, affine and projective calibration; version 1 similarity placements
+load without relocation. `imageCalibration.ts` fits normalised correspondences,
+and `imageTransform.ts` owns forward/inverse mapping and extent validation.
+The map adapter composes that same transform with the viewport for rendering.
+No image pixels, control pairs or presentation data enter GPX or route-domain
+models. Preview drafts stay in memory until the user applies them.
+
 An exported project bundle may be added later to provide backup and transfer
 without accounts.
 
