@@ -178,9 +178,6 @@ Run the browser-independent transform tests with `npm run test:logic` from
 `src/RouteTrace.Web` (Node.js 24). Browser tests exercise calibration and storage
 alongside the existing map workflows.
 
-The optional personal Amager image/GPX pair belongs under the Git-ignored
-`tmp/local-fixtures/` directory, never in committed test data.
-
 ## License
 
 Route Trace is available under the [MIT License](LICENSE).

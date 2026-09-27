@@ -4,7 +4,7 @@
 
 **Current PBI:** PBI-110 — Image placement and calibration (complete)
 
-**Last updated:** 2026-09-26
+**Last updated:** 2026-09-27
 
 ## Current state
 
@@ -18,8 +18,6 @@
 - Projection conversions and image-transform math stay outside Razor components
   and the route domain. GPX remains independent of image data.
 - Perspective correction and warping are explicitly deferred.
-- Shared fixtures remain in TestData. The personal Amager pair remains in
-  Git-ignored `tmp/local-fixtures/`; it is not part of committed test data.
 
 ## Verification
 
@@ -37,5 +35,6 @@
 
 ## Next action
 
-- Await explicit selection of PBI-120. Its image/GPX fixtures are available;
-  implementation has not started. CURRENT_PBI.md remains unchanged.
+- Await explicit selection of PBI-111 for multi-point/perspective calibration,
+  followed by optional PBI-112 automatic alignment and PBI-120 manual tracing.
+  PBI-175 redesigns the complete workflow after PBI-170. CURRENT_PBI.md is unchanged.

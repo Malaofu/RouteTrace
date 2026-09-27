@@ -51,6 +51,8 @@ Outcome: a simple cycling route planner independent of image recognition.
 
 - PBI-100: Local image import and overlay.
 - PBI-110: Image placement and geographic calibration.
+- PBI-111: Multi-point calibration, stretch/skew and perspective correction.
+- PBI-112: Automatic alignment within a chosen reference map area (optional).
 - PBI-120: Manual routed tracing over the image.
 
 Outcome: the first product-specific useful release. A route image can be
@@ -63,8 +65,11 @@ recreated using relatively few clicks.
 - PBI-150: Convert extracted pixels into geographic geometry.
 - PBI-160: Bicycle-network map matching.
 - PBI-170: Ambiguity and correction workflow.
+- PBI-175: Complete image-to-route workflow and interaction redesign.
 
-Outcome: semi-automatic image-to-route conversion with explicit user review.
+Outcome: semi-automatic image-to-route conversion with explicit user review
+and a coherent interface across manual and automatic workflows. Individual
+features must remain usable before the final interaction redesign.
 
 ## Phase 5 — Navigation enrichment
 
@@ -94,6 +99,6 @@ application server.
 - **Workspace viewer:** PBI-075 complete; PBI-076 is optional.
 - **Manual planner:** PBI-090 complete.
 - **Image-assisted MVP:** PBI-120 complete.
-- **Automatic-tracing beta:** PBI-170 complete.
+- **Automatic-tracing beta:** PBI-175 complete.
 - **Navigation export release:** PBI-200 complete.
 - **Hosted release:** PBI-230 complete.

@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
-import fs from "node:fs";
 
 const small = path.resolve("../../tests/RouteTrace.TestData/FX-IMG-001-small-route.png");
 const distorted = path.resolve("../../tests/RouteTrace.TestData/FX-IMG-003-distorted-route.png");
@@ -133,10 +132,9 @@ test("disposing during loading cancels the import and releases every object URL"
     await expect(page.getByAltText("Imported route reference")).toBeHidden();
 });
 
-test("local Amager fixture imports when available", async ({ page }) => {
-    const local = path.resolve("../../tmp/local-fixtures/FX-IMG-002-amager.png");
-    test.skip(!fs.existsSync(local), "Personal fixture remains in ignored local storage.");
-    await page.getByLabel("Import or replace image").setInputFiles(local);
+test("FX-IMG-002 route map with labels and markers imports", async ({ page }) => {
+    const fixture = path.resolve("../../tests/RouteTrace.TestData/FX-IMG-002-amager.png");
+    await page.getByLabel("Import or replace image").setInputFiles(fixture);
     await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText("FX-IMG-002-amager.png");
     await expect(page.getByAltText("Imported route reference")).toBeVisible();
 });

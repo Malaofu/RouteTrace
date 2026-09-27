@@ -750,6 +750,95 @@ every calculated point.
 - Coordinates and projection conversions are isolated from UI components.
 - Perspective/warping beyond the selected transform is explicitly deferred.
 
+## PBI-111 — Multi-point and perspective image calibration
+
+**Status:** Not started
+
+**Goal:** Align imperfect screenshots and flat photographed/scanned maps using
+multiple landmark pairs, including correction of perspective distortion.
+
+**Prerequisite:** PBI-110. Scheduled before PBI-120.
+
+**Tasks:**
+
+- Support adding, editing, removing and temporarily excluding any number of
+  image/map control-point pairs, with numbered markers on both views.
+- Retain rotation/uniform-scale calibration (two distinct pairs minimum), add
+  affine calibration (three non-collinear pairs minimum), and add projective
+  calibration/homography (four pairs in general position minimum). Explain
+  these as simple alignment, stretch/skew, and perspective correction in the UI.
+- Fit overdetermined sets rather than using only the minimum points. Show
+  per-point residuals and overall fit error, and flag poorly distributed,
+  degenerate or conflicting point sets without silently discarding user input.
+- Preview the transformed image; allow applying, cancelling and undoing a
+  calibration. Reject singular or unstable transforms and transformations with
+  invalid mappings across the image extent.
+- Persist the transform model and control points with backward-compatible
+  loading of PBI-110 workspaces. Keep rendering and pixel/geographic conversion
+  consistent so PBI-150 can use the same saved transform.
+- Keep point-picking instructions short and contextual, with visible current
+  step, selected pair, apply/cancel and map access. Do not extend the current
+  nested scrolling panel as the interaction design.
+
+**Acceptance criteria:**
+
+- Four well-distributed pairs align the perspective-distorted fixture within
+  documented fixture tolerances; additional pairs contribute to the fit.
+- Accuracy is checked at independent landmarks, not solely at the fitted
+  points. Residuals are described as fit error, not guaranteed map accuracy.
+- Users can identify and repair a misplaced pair. Degenerate/unstable input
+  leaves the last valid alignment intact with actionable feedback.
+- Alignment and editable pairs survive reopening; existing two-point
+  workspaces retain their placement.
+- Coordinate/projection logic remains outside UI components and route-domain
+  models; images remain browser-local and GPX remains unaffected.
+- Non-planar paper deformation, lens correction and arbitrary local rubber-sheet
+  warping remain explicitly out of scope.
+
+## PBI-112 — Automatic alignment within a reference map area
+
+**Status:** Not started
+
+**Goal:** Propose an image alignment by matching shared map detail within a
+user-selected geographic map area, reducing manual landmark picking.
+
+**Prerequisite:** PBI-111. Scheduled after PBI-111 and before PBI-120; automatic
+alignment is an optional workflow, not a dependency of manual tracing.
+
+**Tasks:**
+
+- Let the user choose a bounded reference map area containing the image's
+  footprint. Start with compatible map styles and enough shared visual detail;
+  do not attempt worldwide location search or promise cross-style recognition.
+- Establish a browser-readable, geographically referenced map-pixel source
+  behind a narrow adapter. Verify source permissions, attribution, CORS/canvas
+  access, and permitted request limits before choosing an implementation.
+  No production proxy or image-upload service is introduced.
+- Match map landmarks/features locally, reject outliers, and estimate a
+  supported PBI-111 transform. Treat route strokes, labels, markers, repeated
+  patterns and partial overlap as sources of possible false matches.
+- Require enough spatially distributed supporting matches and check geometric
+  plausibility. Show the proposed overlay, supporting matches and fit quality;
+  provide explicit apply/reject and manual refinement using the shared editor.
+- Bound processing time and memory; provide progress and cancellation without
+  freezing map interaction. Keep the previous alignment until the user applies
+  a proposal, and make application undoable.
+- Record supported map/style/scale conditions and fixture-based acceptance
+  thresholds, including conditions under which the feature declines to align.
+
+**Acceptance criteria:**
+
+- Known positive reference-crop fixtures align within documented tolerances at
+  independent landmarks, including crop/scale/rotation and perspective cases.
+- Unrelated, feature-poor, repetitive and insufficient-overlap examples produce
+  an understandable no-reliable-match result rather than a misleading success.
+- Insufficient pixel access or unsupported styles have actionable feedback and
+  a manual-calibration fallback; normal tile requests never upload the image.
+- A candidate never silently replaces existing alignment. Apply, undo, cancel,
+  save and reopen preserve the expected image placement.
+- Evaluation is reproducible against fixed reference crops, independent of
+  changes to live map tiles. A live-source smoke check is recorded separately.
+
 ## PBI-120 — Manual routed tracing over an image
 
 **Status:** Not started
@@ -875,6 +964,54 @@ anchors and routing between them.
 - The user can repair each failure represented in the fixture set.
 - Automatic reruns do not discard manual corrections without warning.
 - Export uses the reviewed geometry.
+
+## PBI-175 — Image-to-route workflow and interaction redesign
+
+**Status:** Not started
+
+**Goal:** Make the complete import, alignment, tracing, correction and export
+workflow understandable and efficient without nested corner panels, buried
+actions or competing map overlays.
+
+**Prerequisites:** PBI-120 and PBIs 130–170; incorporate PBI-111/112 calibration
+capabilities. Scheduled after PBI-170 so the complete workflow informs the design.
+Basic usability fixes in earlier PBIs must not wait for this redesign.
+
+**Tasks:**
+
+- Review the complete manual and assisted image-to-route journeys using the
+  supplied fixtures. Identify confusing modes, unnecessary clicks, hidden
+  actions and interference between image tools, inspector, workspace and map.
+- Design and implement a coherent task-oriented tool surface with a clear
+  current mode and next action. Keep import/alignment/tracing/correction/export
+  discoverable without imposing a rigid wizard on experienced users.
+- Replace nested dropdown/disclosure panels and nested scrolling regions.
+  Separate optional explanatory help from the working controls; keep the
+  active task's primary actions visible without scrolling through prose.
+- Provide direct map interaction where appropriate and persistent access to
+  apply/cancel, undo/redo and image visibility/opacity while working.
+- Make panels responsive and deliberately coordinated so tools and instructions
+  do not cover the points being edited. Support desktop and narrow/touch layouts,
+  keyboard operation, clear focus states and accessible control labels.
+- Run and record task-based usability checks and regressions across the full
+  journey, including errors, cancellation, saved-workspace resume and switching
+  between manual and automatic steps.
+
+**Acceptance criteria:**
+
+- A user can import an image, align it, trace or extract a route, correct an
+  incorrect section and export through discoverable, consistently placed actions.
+- Primary actions and current mode/selection are visible during each task;
+  completing a task never requires finding a trigger buried between help text.
+- The main tool surface has no nested scrolling regions or nested disclosures
+  required for common actions. Secondary details can be collapsed without
+  hiding essential controls or status.
+- Point picking, dragging, zooming and route editing remain usable with the
+  active tools open at documented desktop and narrow viewport sizes.
+- Keyboard and touch users can complete the core tasks; errors explain a
+  recovery action and cancellation does not discard valid work unexpectedly.
+- Record usability observations and resolved issues, alongside passing functional
+  regression tests. This is an interaction redesign, not just cosmetic restyling.
 
 ## PBI-180 — Elevation enrichment
 

@@ -1,7 +1,7 @@
 # Test fixtures
 
-These files support parser, editing, and image-overlay tests. They contain no account identifiers,
-tokens, or private start/end locations.
+These files support parser, editing, and image-overlay tests. Provenance and
+expected content are recorded below.
 
 ## Image fixtures and paired route
 
@@ -17,12 +17,8 @@ tokens, or private start/end locations.
   2026-09-26. The small map depicts the existing purpose-created test route;
   no private start/end marker or account identifier is shown. Images are copied
   unchanged; retain source imagery attribution when distributing fixtures.
-- **FX-IMG-002 (local only):** `tmp/local-fixtures/FX-IMG-002-amager.png` and
-  `tmp/local-fixtures/Amager_rundt.gpx` are an additional realistic pair.
-  They contain personal route/start-location information and must remain in
-  Git-ignored storage. The optional local browser test skips when absent.
-  The small map also supplies repeatable labels, markers, crossing paths and
-  anti-aliased edge coverage without requiring personal files in CI.
+- **FX-IMG-002-amager.png / Amager_rundt.gpx:** User-supplied route-map image
+  and matching 778-point GPX track; an additional FX-PAIR-001 example.
 - Browser tests derive JPEG/WebP variants and generate invalid/oversize
   boundary probes at runtime; these supplement the supplied visual fixtures.
 
