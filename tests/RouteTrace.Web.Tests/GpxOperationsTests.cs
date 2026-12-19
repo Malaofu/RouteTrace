@@ -147,14 +147,12 @@ public sealed class GpxOperationsTests
         public RecordingDownloadModule Download { get; } = new();
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            Record<TValue>(identifier, args);
+            throw new InvalidOperationException("GPX export must forward the cancellation token.");
 
         public ValueTask<TValue> InvokeAsync<TValue>(
             string identifier,
             CancellationToken cancellationToken,
-            object?[]? args) => Record<TValue>(identifier, args);
-
-        private ValueTask<TValue> Record<TValue>(string identifier, object?[]? args)
+            object?[]? args)
         {
             object? result = identifier == "import" ? Download : default(TValue);
             return ValueTask.FromResult((TValue)result!);
@@ -167,14 +165,12 @@ public sealed class GpxOperationsTests
         public string? FileName { get; private set; }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            Record<TValue>(identifier, args);
+            throw new InvalidOperationException("GPX export must forward the cancellation token.");
 
         public ValueTask<TValue> InvokeAsync<TValue>(
             string identifier,
             CancellationToken cancellationToken,
-            object?[]? args) => Record<TValue>(identifier, args);
-
-        private ValueTask<TValue> Record<TValue>(string identifier, object?[]? args)
+            object?[]? args)
         {
             if (identifier == "downloadStream")
             {
