@@ -42,3 +42,7 @@
 {
     <div class="map-viewport__empty" role="status">This GPX document contains no mappable content.</div>
 }
+@if (ProfileDocument is not null && !EditingEnabled && !Selection.WaypointGroup && Selection.WaypointIndex is null)
+{
+    <ElevationProfile Document="ProfileDocument" Selection="Selection" MapId="@elementId" />
+}

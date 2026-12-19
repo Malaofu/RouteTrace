@@ -196,3 +196,16 @@ alongside the existing map workflows.
 ## License
 
 Route Trace is available under the [MIT License](LICENSE).
+
+### Check the elevation profile
+
+Import `tests/RouteTrace.TestData/FX-ELE-001-elevation-coverage.gpx` and
+expand **Elevation** under the map. Select **Complete elevation** in Documents.
+Focus the chart and press End to inspect 20 m at 333.6 m. Move the pointer or
+use the arrow keys to follow the selected sample on the map. Close the Inspector
+from View if it covers the track.
+
+Select **Partial elevation**. The two readings are separate dots. The middle
+sample reports no elevation, while its distance still counts. **Absent elevation**
+shows a message instead of a chart. Collapse the panel and repeat at phone width,
+using View → Explorer to show or hide Documents.

@@ -9,6 +9,7 @@ public partial class MapViewport
     [Inject] private IJSRuntime JavaScript { get; set; } = null!;
     [Inject] private IOptions<MapMarkerOptions> MarkerOptions { get; set; } = null!;
     [Parameter] public Guid WorkspaceId { get; set; }
+    [Parameter] public RouteTrace.Core.Routes.Documents.RouteDocument? ProfileDocument { get; set; }
     [Parameter] public EventCallback<Guid> ImageSaving { get; set; }
     private LocalImageOverlay? imageOverlay;
     private bool mapInitialized;

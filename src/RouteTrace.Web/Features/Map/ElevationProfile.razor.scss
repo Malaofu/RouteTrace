@@ -1,0 +1,26 @@
+.profile {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: .35rem .85rem;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border-top: 1px solid var(--color-border);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  button {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    padding: .4rem;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover { background: var(--color-hover); }
+    svg { color: var(--color-accent); }
+  }
+  canvas { width: 100%; height: clamp(6rem, 17vh, 12rem); cursor: crosshair; touch-action: pan-y; }
+}
