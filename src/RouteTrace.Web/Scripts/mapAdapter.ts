@@ -149,3 +149,4 @@ function configuredMarkers(): MarkerConfig {
 
     return markerConfig;
 }
+export { drawProfile, clearProfile } from "./Map/elevationProfile.js";

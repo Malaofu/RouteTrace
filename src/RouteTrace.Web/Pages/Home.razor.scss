@@ -60,3 +60,19 @@
   .home-workspace { display: block; }
   .home-workspace__map { width: 100%; height: 100%; }
 }
+
+.home-workspace__map {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  ::deep > * { grid-area: 1 / 1 / 2 / 2; }
+  ::deep .profile { grid-row: 2; }
+  ::deep .map-viewport { min-height: 0; }
+  &:has(.image-calibration:not([hidden])) ::deep .profile { display: none; }
+}
+
+// Let the map marker show through floating panels while inspecting a reading.
+.home-workspace__map:has(.profile canvas:is(:hover, :focus)) {
+  ::deep .workspace-panel,
+  ::deep .gpx-inspector { opacity: 0; pointer-events: none; }
+}

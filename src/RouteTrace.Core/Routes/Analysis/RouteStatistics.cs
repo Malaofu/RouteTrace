@@ -45,7 +45,7 @@ public static class RouteStatisticsCalculator
         return distance;
     }
 
-    private static double Haversine(GeoCoordinate first, GeoCoordinate second)
+    internal static double Haversine(GeoCoordinate first, GeoCoordinate second)
     {
         double latitude1 = DegreesToRadians(first.Latitude);
         double latitude2 = DegreesToRadians(second.Latitude);
@@ -53,7 +53,7 @@ public static class RouteStatisticsCalculator
         double longitudeDelta = DegreesToRadians(second.Longitude - first.Longitude);
         double a = Math.Pow(Math.Sin(latitudeDelta / 2), 2) +
             Math.Cos(latitude1) * Math.Cos(latitude2) * Math.Pow(Math.Sin(longitudeDelta / 2), 2);
-        return 2 * EarthRadiusMetres * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        return 2 * EarthRadiusMetres * Math.Atan2(Math.Sqrt(a), Math.Sqrt(Math.Max(0, 1 - a)));
     }
 
     private static ElevationStatistics? Elevation(IReadOnlyList<TrackSegment> segments)

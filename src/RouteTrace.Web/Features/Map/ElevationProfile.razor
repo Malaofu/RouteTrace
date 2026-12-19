@@ -1,0 +1,22 @@
+<section class="profile" aria-label="Elevation profile">
+    <button type="button" aria-expanded="@(expanded ? "true" : "false")" @onclick="Toggle">
+        <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
+            <path d="M1 14 7 5 10 9 14 2 19 14Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        Elevation <span aria-hidden="true">@(expanded ? "▾" : "▴")</span>
+    </button>
+    @if (expanded)
+    {
+        @if (samples.Any(s => s.Height.HasValue))
+        {
+            <output @ref="readout">@coverage</output>
+            <canvas @ref="plot" tabindex="0" role="slider" aria-label="Elevation by distance"
+                    aria-valuemin="1" aria-valuemax="@samples.Length" aria-valuenow="1"
+                    title="Point or use the arrow keys to inspect elevation"></canvas>
+        }
+        else
+        {
+            <span>No elevation data in this selection.</span>
+        }
+    }
+</section>

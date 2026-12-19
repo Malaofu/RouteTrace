@@ -12,6 +12,7 @@
 <div class="home-workspace">
     <section class="home-workspace__map" aria-label="Map workspace">
         <MapViewport Documents="MapDocuments" WorkspaceId="workspace.Id" ImageSaving="EnsureImageWorkspaceSavedAsync"
+                     ProfileDocument="@(selection.DocumentId is Guid id ? workspace.Documents.FirstOrDefault(d => d.Id == id)?.Document : workspace.ActiveDocument?.Document)"
                      Selection="selection"
                      FocusVersion="focusVersion"
                      EditingEnabled="@(manualEditor is not null)"

@@ -623,7 +623,7 @@ recognisable on the map.
 
 ## PBI-076 — Existing-elevation profile
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Visualise elevation already present in an imported GPX document
 without calling an elevation provider.

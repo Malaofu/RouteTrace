@@ -1,39 +1,29 @@
 # Project status
 
 **Phase:** Image-assisted route editing
-
-**Current PBI:** PBI-111 — Multi-point and perspective image calibration (complete)
-
-**Last updated:** 2026-09-27
+**Current PBI:** PBI-076 — Existing-elevation profile (complete)
 
 ## Current state
 
-- Image calibration supports simple alignment, stretch/skew and perspective,
-  fitting all enabled pairs. Pairs can be added, re-picked, removed or excluded.
-- Numbered image/map markers, per-pair errors and overall fit error support
-  repair. Distribution/conflict warnings retain every pair; invalid transforms
-  leave the last applied alignment intact. Preview, apply, cancel and undo work.
-- A separate calibration workspace keeps the map and primary actions accessible
-  on desktop and narrow screens; other panels return when calibration closes.
-- Transform model and editable pairs persist locally. Existing two-point image
-  attachments retain their placement. Rendering and pixel conversion share the
-  same transform; route-domain models and GPX remain independent of image data.
-- Curved paper deformation, lens correction and local warping remain out of scope.
+- Elevation expands beneath the map for the selected track, segment, route or
+  document. It reads GPX heights locally and makes no elevation service calls.
+- Cumulative distance includes points without height. Gaps interrupt the curve,
+  and separate segments and routes never add connecting distance or lines.
+- Hover, touch and keyboard inspection link the readout to a temporary map
+  marker. Panels clear while inspecting a reading.
+- Image calibration through PBI-111 remains available.
 
 ## Verification
 
-- Warning-free .NET build, strict TypeScript, formatting and WebAssembly AOT
-  publish passed. Automated tests: 94 .NET, 14 transform/calibration logic and
-  41 AOT-published browser checks passed; zero unresolved failures.
-- Four supplied-fixture control points align five independent checks within
-  documented 12-pixel / 15-metre limits; maximum error is 11.90 pixels / 13.93 m.
-- Browser coverage includes repair/exclusion, preview/cancel/undo, legacy loading,
-  persistence, pan/zoom rendering, storage retry and existing routing/GPX checks.
-- Corrected fixture overlay and desktop/narrow screenshots inspected. README
-  records repeatable manual checks; fixture annotations document tolerances.
-
-**Blockers:** None.
+- Release build, strict TypeScript and formatting checks passed.
+- 95 .NET tests, 14 script tests and two focused Playwright tests passed.
+  No unresolved failures in these checks. Full browser regression suite unrun.
+- Verified offline interaction at 1280 and 390 CSS pixels. See README for the
+  repeatable FX-ELE-001 checks.
+- Restore required a command-line exception to warning escalation for NU1903
+  on Microsoft.Extensions.Validation 10.0.10 (GHSA-rqwp-67g9-2w53).
+  The advisory remains open and can block default restore.
 
 ## Next action
 
-- Await explicit selection of another PBI. CURRENT_PBI.md remains PBI-111.
+- Await explicit selection of another PBI. CURRENT_PBI.md remains PBI-076.
