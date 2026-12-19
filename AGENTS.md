@@ -38,7 +38,7 @@ architectural review.
 
 ## Architecture rules
 
-- The initial application is a standalone .NET 10 Blazor WebAssembly
+- The initial application is a standalone .NET 11 Blazor WebAssembly
   application suitable for static hosting.
 - Domain and GPX logic must not depend on browser UI, map libraries, or a
   particular routing provider.

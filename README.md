@@ -91,13 +91,13 @@ artifact for 14 days. GitHub does not provide Azure DevOps-style test and
 coverage tabs, so these checks, summaries, and artifacts form the CI view.
 
 The static site is published to
-`src/RouteTrace.Web/bin/Release/net10.0/publish/wwwroot`. Serve that directory
+`src/RouteTrace.Web/bin/Release/net11.0/publish/wwwroot`. Serve that directory
 from a static file server rather than opening `index.html` directly. For
 example:
 
 ```powershell
 dotnet tool install --global dotnet-serve
-dotnet serve --directory src/RouteTrace.Web/bin/Release/net10.0/publish/wwwroot
+dotnet serve --directory src/RouteTrace.Web/bin/Release/net11.0/publish/wwwroot
 ```
 
 The GitHub Actions workflow runs formatting, build, test, and publish checks on

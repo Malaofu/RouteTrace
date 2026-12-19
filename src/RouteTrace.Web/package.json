@@ -11,13 +11,13 @@
     "test:logic": "node --test ../../tests/RouteTrace.Web.ScriptTests/*.test.ts"
   },
   "dependencies": {
-    "ol": "10.10.0"
+    "ol": "10.11.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
+    "@playwright/test": "^1.66.1",
     "@resvg/resvg-js": "2.6.2",
-    "esbuild": "0.28.1",
-    "sass": "1.89.2",
-    "typescript": "7.0.2"
+    "esbuild": "0.28.2",
+    "sass": "2.2.0",
+    "typescript": "7.1.2"
   }
 }
