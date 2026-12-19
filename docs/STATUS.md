@@ -16,6 +16,8 @@
 ## Verification
 
 - Release build, strict TypeScript and formatting checks passed.
+- WebAssembly AOT publish passed with precompression disabled on retry. Both
+  profile browser tests passed against the published app.
 - 95 .NET tests, 14 script tests and two focused Playwright tests passed.
   No unresolved failures in these checks. Full browser regression suite unrun.
 - Verified offline interaction at 1280 and 390 CSS pixels. See README for the
