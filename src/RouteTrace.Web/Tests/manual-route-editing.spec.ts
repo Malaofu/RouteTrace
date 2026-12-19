@@ -237,33 +237,36 @@ test("an existing GPX route can enter the same editor", async ({ page }) => {
     await expect(page.locator(".manual-route-toolbar__status strong")).toHaveText("Complete route");
 });
 
-test("routing profile reroutes the route and remembers the latest bicycle mode", async ({ page }) => {
-    const requestedProfiles: string[] = [];
-    page.on("request", request => {
-        if (request.url().startsWith("https://brouter.de/brouter?")) {
-            requestedProfiles.push(new URL(request.url()).searchParams.get("profile") ?? "");
+test.describe("routing preferences", () => {
+    // After reload the offline worker can intercept BRouter before page.route.
+    test.use({ serviceWorkers: "block" });
+
+    test("routing profile reroutes the route and remembers the latest bicycle mode", async ({ page }) => {
+        await page.goto("/");
+        await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
+        const explorer = page.getByRole("complementary", { name: "Document explorer" });
+        const segment = explorer.locator(".document-explorer__label", { hasText: "Segment 1" });
+        await segment.click({ button: "right" });
+        await page.getByRole("menuitem", { name: /Edit/ }).click();
+
+        const profile = page.getByLabel("Routing profile");
+        await expect(profile).toHaveValue("Cycling");
+        await expect(profile.locator("option")).toHaveText(["Cycling", "Gravel", "MTB"]);
+        async function selectProfile(value: string, expected: string) {
+            const request = page.waitForRequest("https://brouter.de/brouter?**");
+            await profile.selectOption(value);
+            expect(new URL((await request).url()).searchParams.get("profile")).toBe(expected);
+            await expect(page.locator('.manual-route-toolbar[data-routing-state="success"]')).toBeVisible();
         }
+
+        await selectProfile("Gravel", "gravel");
+
+        await page.reload();
+        await segment.click({ button: "right" });
+        await page.getByRole("menuitem", { name: /Edit/ }).click();
+        await expect(profile).toHaveValue("Gravel");
+        await selectProfile("MountainBike", "mtb");
     });
-    await page.goto("/");
-    await page.locator('input[type="file"][accept*=".gpx"]').setInputFiles(minimalTrack);
-    const explorer = page.getByRole("complementary", { name: "Document explorer" });
-    const segment = explorer.locator(".document-explorer__label", { hasText: "Segment 1" });
-    await segment.click({ button: "right" });
-    await page.getByRole("menuitem", { name: /Edit/ }).click();
-
-    const profile = page.getByLabel("Routing profile");
-    await expect(profile).toHaveValue("Cycling");
-    await expect(profile.locator("option")).toHaveText(["Cycling", "Gravel", "MTB"]);
-    await profile.selectOption("Gravel");
-    await expect.poll(() => requestedProfiles.at(-1)).toBe("gravel");
-    await expect(page.locator('.manual-route-toolbar[data-routing-state="success"]')).toBeVisible();
-
-    await page.reload();
-    await segment.click({ button: "right" });
-    await page.getByRole("menuitem", { name: /Edit/ }).click();
-    await expect(page.getByLabel("Routing profile")).toHaveValue("Gravel");
-    await page.getByLabel("Routing profile").selectOption("MountainBike");
-    await expect.poll(() => requestedProfiles.at(-1)).toBe("mtb");
 });
 
 test("routing failure keeps the last valid geometry and reports the failure", async ({ page }) => {
