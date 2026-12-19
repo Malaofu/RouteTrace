@@ -192,14 +192,12 @@ export function focusSelection(
     });
     handle.map.updateSize();
     let top = 64;
-    if (handle.editingEnabled) {
-        const toolbar = handle.target.closest(".home-workspace__map")?.querySelector(".manual-route-toolbar");
-        if (toolbar) {
-            const mapRect = handle.target.getBoundingClientRect();
-            const bottom = toolbar.getBoundingClientRect().bottom - mapRect.top;
-            // Leave room for the routing status line and the anchor symbol.
-            top = Math.max(top, Math.min(bottom + 48, mapRect.height - 128));
-        }
+    const toolbar = handle.target.closest(".home-workspace__map")?.querySelector(".manual-route-toolbar");
+    if (toolbar) {
+        const mapRect = handle.target.getBoundingClientRect();
+        const bottom = toolbar.getBoundingClientRect().bottom - mapRect.top;
+        // Leave room for the routing status line and the anchor symbol.
+        top = Math.max(top, Math.min(bottom + 48, mapRect.height - 128));
     }
     handle.map.getView().fit(extent, {
         duration: animated ? 250 : 0,

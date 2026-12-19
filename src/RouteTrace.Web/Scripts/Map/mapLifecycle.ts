@@ -101,6 +101,8 @@ export function initializeMap(
         hoveredWaypointKey: null,
     };
     map.addInteraction(editingModify);
+    // Rapid anchor placements should not also trigger OpenLayers double-click zoom.
+    map.on("dblclick", () => !handle.editingEnabled);
     map.on("click", event => notifyEditingClick(handle, event.pixel, event.coordinate));
     editingModify.on("modifystart", () => {
         map.getView().cancelAnimations();
