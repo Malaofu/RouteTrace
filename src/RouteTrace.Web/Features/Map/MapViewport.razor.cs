@@ -48,11 +48,11 @@ public partial class MapViewport
             return;
         }
 
-        module = await JavaScript.InvokeAsync<IJSObjectReference>(
+        module = await JavaScript.CallAsync<IJSObjectReference>(
             "import",
             "./generated/mapAdapter.js");
         selfReference = DotNetObjectReference.Create(this);
-        await module.InvokeVoidAsync("initialize", elementId, MarkerOptions.Value, selfReference);
+        await module.CallVoidAsync("initialize", elementId, MarkerOptions.Value, selfReference);
         mapInitialized = true;
         await RenderDocumentAsync(module);
         await RenderEditingAsync(module);
@@ -155,7 +155,7 @@ public partial class MapViewport
             if (FocusVersion != renderedFocusVersion)
             {
                 renderedFocusVersion = FocusVersion;
-                await currentModule.InvokeVoidAsync("focusSelection", elementId, Selection.DocumentId, Selection.TrackIndex, Selection.SegmentIndex, Selection.RouteIndex, Selection.WaypointIndex, Selection.WholeDocument, Selection.WaypointGroup, !EditingEnabled);
+                await currentModule.CallVoidAsync("focusSelection", elementId, Selection.DocumentId, Selection.TrackIndex, Selection.SegmentIndex, Selection.RouteIndex, Selection.WaypointIndex, Selection.WholeDocument, Selection.WaypointGroup, !EditingEnabled);
             }
         }
     }
@@ -166,7 +166,7 @@ public partial class MapViewport
 
         foreach (Guid removedId in renderedDocuments.Keys.Except(current.Keys).ToArray())
         {
-            await currentModule.InvokeVoidAsync("removeDocument", elementId, removedId);
+            await currentModule.CallVoidAsync("removeDocument", elementId, removedId);
         }
 
         foreach (MapDocumentGeometry document in Documents)
@@ -177,7 +177,7 @@ public partial class MapViewport
             if (!renderedDocuments.TryGetValue(document.Id, out MapDocumentGeometry? previous)
                 || !ReferenceEquals(previous.Geometry, document.Geometry))
             {
-                await currentModule.InvokeVoidAsync(
+                await currentModule.CallVoidAsync(
                     "upsertDocument", elementId, document.Id, document.Geometry, document.Colour);
             }
 
@@ -188,7 +188,7 @@ public partial class MapViewport
                 || !previous.Presentation.SequenceEqual(document.Presentation)
                 || (document.IsActive && renderedDocuments.Count > 0))
             {
-                await currentModule.InvokeVoidAsync(
+                await currentModule.CallVoidAsync(
                     "setDocumentPresentation",
                     elementId,
                     document.Id,
@@ -210,7 +210,7 @@ public partial class MapViewport
                 || !ReferenceEquals(previous.Geometry, document.Geometry));
         renderedDocuments.Clear();
         foreach ((Guid id, MapDocumentGeometry document) in current) renderedDocuments[id] = document;
-        await currentModule.InvokeVoidAsync("endDocumentUpdate", elementId, geometryChanged && !EditingEnabled);
+        await currentModule.CallVoidAsync("endDocumentUpdate", elementId, geometryChanged && !EditingEnabled);
     }
 
     private Task RenderEditingAsync(IJSObjectReference currentModule) =>
@@ -229,7 +229,7 @@ public partial class MapViewport
         IReadOnlyList<double[]> editingGeometry,
         IReadOnlyList<double[]> editingAnchors,
         int? selectedEditingPoint) =>
-        currentModule.InvokeVoidAsync(
+        currentModule.CallVoidAsync(
             "setManualRouteEditing",
             elementId,
             editingEnabled,
@@ -247,7 +247,7 @@ public partial class MapViewport
 
         try
         {
-            await module.InvokeVoidAsync("dispose", elementId);
+            await module.CallVoidAsync("dispose", elementId);
             await module.DisposeAsync();
         }
         catch (JSDisconnectedException)

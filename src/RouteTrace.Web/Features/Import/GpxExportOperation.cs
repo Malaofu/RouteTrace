@@ -21,11 +21,11 @@ public sealed class GpxExportOperation(IJSRuntime javaScript) : IAsyncDisposable
         stream.Position = 0;
 
         using var streamReference = new DotNetStreamReference(stream);
-        downloadModule ??= await javaScript.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./generated/download.js");
+        downloadModule ??= await javaScript.CallAsync<IJSObjectReference>("import", cancellationToken, "./generated/download.js");
         string fileName = GpxDownloadFileName.From(
             target.Document.Metadata?.Name,
             target.SourceFileName);
-        await downloadModule.InvokeVoidAsync(
+        await downloadModule.CallVoidAsync(
             "downloadStream",
             cancellationToken,
             fileName,

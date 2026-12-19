@@ -68,7 +68,7 @@ public partial class WorkspacePanel
 
     private async Task DeleteAsync(SavedWorkspaceSummary saved)
     {
-        bool confirmed = await JavaScript.InvokeAsync<bool>("confirm", $"Delete the saved workspace '{saved.Name}'?");
+        bool confirmed = await JavaScript.CallAsync<bool>("confirm", $"Delete the saved workspace '{saved.Name}'?");
         if (!confirmed) return;
 
         await RunAsync(async () =>

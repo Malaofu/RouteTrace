@@ -80,6 +80,22 @@ public sealed class GpxOperationsTests
     }
 
     [Fact]
+    public async Task ExportIdentifiesFailedBrowserOperationWithoutIncludingFileName()
+    {
+        var javaScript = new RecordingJavaScript();
+        var failure = new JSException("Download blocked.");
+        javaScript.Download.Failure = failure;
+        await using var operation = new GpxExportOperation(javaScript);
+        var target = new WorkspaceDocument(Guid.NewGuid(), new RouteDocument(), "private.gpx");
+
+        var error = await Should.ThrowAsync<JSException>(() =>
+            operation.ExecuteAsync(target, TestContext.Current.CancellationToken));
+
+        error.Message.ShouldBe("Browser operation 'downloadStream' failed.");
+        error.InnerException.ShouldBeSameAs(failure);
+    }
+
+    [Fact]
     public void ExportNoticeReportsOmittedNamespaces()
     {
         var result = new GpxExportResult(2, ["urn:vendor:first", "urn:vendor:second"]);
@@ -131,12 +147,14 @@ public sealed class GpxOperationsTests
         public RecordingDownloadModule Download { get; } = new();
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            InvokeAsync<TValue>(identifier, CancellationToken.None, args);
+            Record<TValue>(identifier, args);
 
         public ValueTask<TValue> InvokeAsync<TValue>(
             string identifier,
             CancellationToken cancellationToken,
-            object?[]? args)
+            object?[]? args) => Record<TValue>(identifier, args);
+
+        private ValueTask<TValue> Record<TValue>(string identifier, object?[]? args)
         {
             object? result = identifier == "import" ? Download : default(TValue);
             return ValueTask.FromResult((TValue)result!);
@@ -145,18 +163,22 @@ public sealed class GpxOperationsTests
 
     private sealed class RecordingDownloadModule : IJSObjectReference
     {
+        public JSException? Failure { get; set; }
         public string? FileName { get; private set; }
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            InvokeAsync<TValue>(identifier, CancellationToken.None, args);
+            Record<TValue>(identifier, args);
 
         public ValueTask<TValue> InvokeAsync<TValue>(
             string identifier,
             CancellationToken cancellationToken,
-            object?[]? args)
+            object?[]? args) => Record<TValue>(identifier, args);
+
+        private ValueTask<TValue> Record<TValue>(string identifier, object?[]? args)
         {
             if (identifier == "downloadStream")
             {
+                if (Failure is not null) return ValueTask.FromException<TValue>(Failure);
                 FileName = (string?)args?[0];
             }
 
