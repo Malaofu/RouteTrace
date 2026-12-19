@@ -44,6 +44,14 @@ public partial class MapViewport
     {
         if (!firstRender)
         {
+            // Fit only after the editor toolbar and the new map size are in the DOM.
+            if (mapInitialized && module is not null && FocusVersion != renderedFocusVersion)
+            {
+                renderedFocusVersion = FocusVersion;
+                await module.CallVoidAsync("focusSelection", elementId, Selection.DocumentId, Selection.TrackIndex,
+                    Selection.SegmentIndex, Selection.RouteIndex, Selection.WaypointIndex, Selection.WholeDocument,
+                    Selection.WaypointGroup, !EditingEnabled);
+            }
             if (mapInitialized && imageOverlay is not null) await imageOverlay.InitializeAsync(elementId);
             return;
         }
@@ -150,13 +158,6 @@ public partial class MapViewport
                 editingGeometry,
                 editingAnchors,
                 selectedEditingPoint);
-            if (renderVersion != parameterRenderVersion) return;
-
-            if (FocusVersion != renderedFocusVersion)
-            {
-                renderedFocusVersion = FocusVersion;
-                await currentModule.CallVoidAsync("focusSelection", elementId, Selection.DocumentId, Selection.TrackIndex, Selection.SegmentIndex, Selection.RouteIndex, Selection.WaypointIndex, Selection.WholeDocument, Selection.WaypointGroup, !EditingEnabled);
-            }
         }
     }
 
