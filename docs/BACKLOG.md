@@ -642,6 +642,29 @@ without calling an elevation provider.
 - The feature performs no network request.
 - PBI-076 may be deferred without blocking manual route editing.
 
+## PBI-077 — Phone-friendly side panels
+
+**Status:** Not started
+
+**Goal:** Keep the map accessible when switching between Workspace, Inspector
+and Explorer on a phone.
+
+**Reported on:** iPhone 16 Pro. Side panels take up the screen and do not
+follow expected phone interaction conventions.
+
+**Acceptance criteria:**
+
+- Opening a document leaves a usable map. On narrow screens, open panels on
+  demand, one at a time, with an obvious way to return to the map.
+- Support a familiar swipe to dismiss the panel and a visible close control.
+  Scrolling content must not dismiss the panel or move the map behind it.
+- Respect safe areas in portrait and landscape. Preserve selection, map position
+  and unsaved edits when closing a panel or rotating the phone.
+- Verify on an iPhone 16 Pro and record device results separately from browser
+  emulation. Check that desktop panel controls remain usable.
+
+This focused fix can precede the broader PBI-175 redesign.
+
 ## PBI-080 — Manual route editing
 
 **Status:** Complete
