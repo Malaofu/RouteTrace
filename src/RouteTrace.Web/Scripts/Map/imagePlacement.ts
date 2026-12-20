@@ -1,3 +1,4 @@
+import { alignmentSession } from "./alignmentSession.js";
 import { projectImage, refineImage, translateImage, unprojectImage, validateExtent, type ImageTransform, type Point } from "./imageTransform.js";
 import { fitCalibration, fitErrors, type Calibration, type CalibrationModel, type FitResult } from "./imageCalibration.js";
 import type { ImageMapBridge } from "./imageMapBridge.js";
@@ -138,6 +139,18 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
         acceptPoint(pick.kind === "image" ? unprojectImage(world, preview?.transform ?? transform) : world);
     }, { capture: true, signal: events.signal });
     function on(selector: string, action: () => void): void { host.querySelector(selector)!.addEventListener("click", action, { signal: events.signal }); }
+    const cancelMatch = alignmentSession(host, map, image, events.signal, (proposal, support) => {
+        draft = proposal;
+        selected = 0;
+        source.src = image.src;
+        editor.hidden = false;
+        model.value = draft.model;
+        const result = calculate();
+        if (result) {
+            hint.textContent = [`${support} matches · ${draft.pairs.length} editable pairs. Review, apply or cancel.`,
+                ...result.warnings].join(" ");
+        } else reportPoints();
+    });
     on("[data-open-calibration]", () => {
         draft = structuredClone(calibration); if (!draft.pairs.length) draft.pairs = [{ enabled: true }, { enabled: true }];
         preview = null; selected = 0; model.value = draft.model;
@@ -205,6 +218,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
         get transform() { return transform; },
         get calibration() { return structuredClone(calibration); },
         set(w: number, h: number, saved?: ImageTransform, savedCalibration?: Calibration): void {
+            cancelMatch();
             width = w; height = h;
             if (saved) { validateExtent(saved, w, h); transform = saved; }
             else {
@@ -223,7 +237,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
             stopPicking();
         },
         fit, render,
-        clear(): void { transform = null; preview = null; undo = null; calibration = { model: "similarity", pairs: [] }; editor.hidden = true; source.removeAttribute("src"); stopPicking(); controls.disabled = true; delete host.dataset.imageTransform; hint.textContent = ""; },
+        clear(): void { cancelMatch(); transform = null; preview = null; undo = null; calibration = { model: "similarity", pairs: [] }; editor.hidden = true; source.removeAttribute("src"); stopPicking(); controls.disabled = true; delete host.dataset.imageTransform; hint.textContent = ""; },
         dispose(): void { pick = null; map.target.style.cursor = ""; events.abort(); resize.disconnect(); unsubscribe(); },
     };
 }

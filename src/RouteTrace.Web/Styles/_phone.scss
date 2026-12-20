@@ -42,7 +42,7 @@
     box-shadow: none;
   }
 
-  .home-workspace__map:has(.image-calibration:not([hidden]), .local-image-overlay__controls[open]) .explorer-pull {
+  .home-workspace__map:has(.choosing-area, .image-calibration:not([hidden]), .local-image-overlay__controls[open]) .explorer-pull {
     display: none;
   }
 

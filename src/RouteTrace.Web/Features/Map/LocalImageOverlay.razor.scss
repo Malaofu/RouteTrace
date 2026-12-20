@@ -143,3 +143,23 @@
   .image-opacity { display: inline-grid; vertical-align: middle; width: 50%; margin: 0 0 0 4%; font-size: .8rem; }
 }
 .local-image-overlay__image.is-muted { visibility: hidden; }
+
+.choosing-area .local-image-overlay__image { visibility: hidden; }
+
+.alignment-area {
+  position: absolute;
+  z-index: 1095;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30rem, calc(100% - 1rem));
+  padding: .8rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  pointer-events: auto;
+  font-size: .9rem;
+  p { margin: .4rem 0; }
+  button { min-height: 44px; padding-inline: .5rem; }
+}

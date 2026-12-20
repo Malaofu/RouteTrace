@@ -1,34 +1,32 @@
 # Project status
 
-**Current PBI:** PBI-120 — Manual routed tracing over an image (in progress)
+**Current PBI:** PBI-112 — Automatic alignment within a reference map area
 
 ## Current state
 
-- Route image opens a new trace in a separate GPX document. The existing
-  bicycle editor handles anchors, corrections, reversal and undo.
-- Visibility toggles independently of the image opacity and alignment.
-  Cancelling and discarding removes the draft and restores the prior selection.
-- See README for the manual tracing and export steps.
+- Auto-align matches an imported image against the visible base map in a
+  local worker. Review and edit the proposal before applying it. See README
+  for verification steps and the test data README for fixture recipes.
+- Capture reads the rendered OpenStreetMap canvas in memory, capped at 1280
+  pixels on the long side. It makes no tile requests and saves no map imagery.
+  Keep normal attribution and caching per the [tile policy](https://operations.osmfoundation.org/policies/tiles/).
+- This branch builds on PBI-120. Its live routing comparison remains open.
 
 ## Verification
 
-- Release build, frontend type checking and formatting of changed C# passed.
-- Five focused Playwright tests passed with simulated routing. They cover
-  phone image controls, discard, insertion and reversal, existing route
-  editing, GPX download and phone panel interactions.
-- The user traced with the overlay on their phone and reported that aligning
-  the map and image was the main usability problem.
-- With both approved pairs, a local browser check used two manual landmarks,
-  inserted and moved a correction anchor on a deliberately straightened leg,
-  downloaded the trace and parsed the resulting GPX. The small example used
-  7 anchors and exported 38 points (39 reference). Amager used 15 anchors
-  and exported a closed 777-point loop (778 reference). Amager calibration
-  warned that the two landmarks were poorly distributed.
-- The router replayed reference track sections between nearby anchor indices.
-  This verifies editing and export only. The counts do not measure how many
-  anchors a live bicycle router needs to reproduce either route.
+- Release build, TypeScript and 14 script tests passed.
+- Four Chromium tests passed, including map capture, automatic and manual
+  calibration, cancellation, undo and reload. The fixed-reference demo also
+  restored the applied transform at 402 × 874 CSS pixels and 3× density.
+- FX-ALIGN-001 maximum errors at five checks per case were 0.89 px or less
+  for the small map, 0.77 px or less for Amager and 9.83 m or less for the
+  distorted image. Unrelated, blank, repetitive and low-overlap maps declined.
+- Live capture at 402 × 874 CSS pixels and 2× density read eight visible
+  tiles with full coverage and a matching viewport centre. Cloud Chromium
+  needed a test-only certificate exception. Production TLS was unchanged.
 
-## Next action
+## Follow-up
 
-Review the alignment feedback before choosing the next PBI. A comparison
-with independent routing remains outstanding.
+- TODO: measure alignment on independently captured maps. Generated references
+  suppress red strokes on the same cartography. Live tile access alone cannot
+  establish accuracy on another style. Verify touch interaction on iOS Safari.

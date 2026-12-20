@@ -260,6 +260,8 @@ export function getMap(elementId: string): MapHandle {
 
 function createBaseLayer(): TileLayer<OSM> {
     return new TileLayer({
+        // Keep vector routes and markers off the alignment reference canvas.
+        className: "ol-layer route-base-map",
         source: new OSM({
             attributions: attribution,
             maxZoom: 19,

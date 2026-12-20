@@ -8,8 +8,11 @@ expected content are recorded below.
 - **FX-IMG-001-small-route.png:** User-supplied digital map with a distinct red
   route, labels, POI markers and path crossings. Expected size: 816 × 995.
 - **FX-IMG-003-distorted-route.png:** User-supplied distorted version of the
-  small map. Expected size: 900 × 800. Used for perspective calibration as well
-  as raster import.
+  FX-IMG-001 small map. Expected size: 900 × 800. For PBI-112, use it as
+  the perspective-distorted input against the original geography. Reserve the
+  five PBI-111 check landmarks for evaluation. Both images contain the same
+  route stroke, so a same-image comparison alone cannot establish that the
+  matcher will work against a base map without a route.
 - **FX-PAIR-001:** Reuse FX-IMG-001-small-route.png with the original 39-point
   track in FX-GPX-004-gpx-studio-supplemented.gpx. The supplemental route is
   parser coverage, not the reference geometry for tracing.
@@ -141,3 +144,24 @@ lens correction and arbitrary local warping are outside this fixture's scope.
   every schema-supported scope.
 - **Sanitisation:** All coordinates, names, URLs, and identifiers are synthetic;
   the fixture contains no movement history or personal information.
+
+## FX-ALIGN-001 — automatic alignment
+
+Run `npx playwright test automatic-alignment map-reference` from
+`src/RouteTrace.Web` after building the web app. The JSON describes the
+native pixel frames, geographic controls and test transforms. The test
+generates reference crops in memory from the existing images, replacing
+strong red pixels from the left to approximate a map without route ink.
+No new tile imagery is required. The matcher receives only pixels.
+
+- Small (0.82×, +0.13 radians) and Amager (1.14×, −0.12 radians) require
+  less than 4 reference pixels of error at each of five check positions.
+- FX-IMG-003 against the small reference requires perspective correction.
+  Two FX-PAIR-001 controls locate the reference in EPSG:3857. All five
+  held-out PBI-111 landmarks must fall within 15 ground metres.
+- Unrelated images, a blank map, repeated squares and 15% overlap must
+  all return no reliable match.
+
+These checks cover compatible cartography at comparable scales. The GPX
+controls establish geography, not a second map source. TODO: measure
+accuracy against independent map captures and compare different map styles.

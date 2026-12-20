@@ -6,6 +6,7 @@
     <div class="local-image-overlay__markers" aria-hidden="true"></div>
     <details class="local-image-overlay__controls" open="@Tracing">
         <summary>Route image</summary>
+        <button type="button" class="trace-start" data-align disabled="@Editing">Auto-align image</button>
         <button type="button" class="trace-start" disabled="@Editing" @onclick="TraceRequested">Trace route</button>
         <small class="trace-start">Align the image first. Tracing creates a new GPX document.</small>
         <label>Import or replace image
@@ -36,6 +37,13 @@
             <button type="button" data-open-calibration>Calibrate image</button>
         </fieldset>
     </details>
+    <section class="alignment-area" data-align-panel aria-label="Map area for alignment" hidden>
+        <strong>Match the visible map</strong>
+        <p role="status" aria-live="polite"></p>
+        <button type="button" data-match>Match this area</button>
+        <button type="button" data-manual>Calibrate manually</button>
+        <button type="button" data-stop>Cancel</button>
+    </section>
     <section class="image-calibration" aria-label="Image calibration" hidden>
         <div class="image-calibration__heading">
             <strong>Image calibration</strong>

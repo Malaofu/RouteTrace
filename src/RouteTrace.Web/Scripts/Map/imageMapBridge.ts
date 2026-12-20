@@ -1,3 +1,4 @@
+import { captureMapReference, type MapReference } from "./mapReference.js";
 import type OlMap from "ol/Map.js";
 import { toLonLat } from "ol/proj.js";
 import { unByKey } from "ol/Observable.js";
@@ -5,6 +6,7 @@ import type { Point } from "./imageTransform.js";
 
 export interface ImageMapBridge {
     target: HTMLElement;
+    captureReference(): MapReference;
     toWorld(pixel: Point): Point;
     toPixel(world: Point): Point;
     describe(world: Point): string;
@@ -19,6 +21,7 @@ export function imageMapBridge(map: OlMap): ImageMapBridge {
     if (!target) throw new Error("Map viewport unavailable.");
     return {
         target,
+        captureReference: () => captureMapReference(map),
         toWorld: pixel => map.getCoordinateFromPixel(pixel) as Point,
         toPixel: world => map.getPixelFromCoordinate(world) as Point,
         describe: world => { const [lon, lat] = toLonLat(world); return `${lat!.toFixed(6)}, ${lon!.toFixed(6)}`; },
