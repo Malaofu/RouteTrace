@@ -21,6 +21,7 @@ import {
 } from "./manualRouteEditing.js";
 
 export interface MapHandle {
+    readonly target: HTMLElement;
     map: OlMap;
     resizeObserver: ResizeObserver;
     geometrySource: VectorSource;
@@ -83,6 +84,7 @@ export function initializeMap(
     const resizeObserver = new ResizeObserver(() => map.updateSize());
     resizeObserver.observe(target);
     const handle: MapHandle = {
+        target,
         map,
         resizeObserver,
         geometrySource,
@@ -99,15 +101,17 @@ export function initializeMap(
         hoveredWaypointKey: null,
     };
     map.addInteraction(editingModify);
+    // Rapid anchor placements should not also trigger OpenLayers double-click zoom.
+    map.on("dblclick", () => !handle.editingEnabled);
     map.on("click", event => notifyEditingClick(handle, event.pixel, event.coordinate));
     editingModify.on("modifystart", () => {
         map.getView().cancelAnimations();
         editingPointLayer.setOpacity(0.35);
-        map.getTargetElement().dataset.editingLive = "true";
+        target.dataset.editingLive = "true";
     });
     editingModify.on("modifyend", event => {
         editingPointLayer.setOpacity(1);
-        map.getTargetElement().dataset.editingLive = "false";
+        target.dataset.editingLive = "false";
         const feature = event.features.item(0);
         const geometry = feature?.getGeometry();
         if (geometry instanceof Point) {
@@ -121,7 +125,9 @@ export function initializeMap(
         }
     });
     handle.contextMenuListener = (event: MouseEvent) => notifyEditingContextMenu(handle, event);
-    map.getViewport().addEventListener("contextmenu", handle.contextMenuListener);
+    const viewport = map.getViewport();
+    if (!viewport) throw new Error("Map viewport unavailable.");
+    viewport.addEventListener("contextmenu", handle.contextMenuListener);
     map.on("pointermove", event => notifyWaypointHover(handle, event.pixel));
     map.on("moveend", () => refreshEditingPointPixels(handle));
     maps.set(elementId, handle);
@@ -237,7 +243,7 @@ export function disposeMap(elementId: string): void {
 
     handle.resizeObserver.disconnect();
     if (handle.contextMenuListener) {
-        handle.map.getViewport().removeEventListener("contextmenu", handle.contextMenuListener);
+        handle.map.getViewport()?.removeEventListener("contextmenu", handle.contextMenuListener);
     }
     handle.map.setTarget(undefined);
     maps.delete(elementId);
@@ -268,7 +274,7 @@ function notifyWaypointHover(handle: MapHandle, pixel: number[]): void {
         candidate => candidate.get("kind") === "waypoint" ? candidate : undefined,
         { hitTolerance: 6 },
     );
-    const target = handle.map.getTargetElement();
+    const target = handle.target;
     target.style.cursor = feature ? "pointer" : "";
     if (!feature) {
         if (handle.hoveredWaypointKey !== null) {

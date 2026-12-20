@@ -66,17 +66,17 @@ public partial class ApplicationMenu
     {
         if (firstRender)
         {
-            menuModule = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./generated/applicationMenu.js");
+            menuModule = await JavaScript.CallAsync<IJSObjectReference>("import", "./generated/applicationMenu.js");
             selfReference = DotNetObjectReference.Create(this);
             if (fileInput is { } input)
             {
-                await menuModule.InvokeVoidAsync("attachApplicationMenu", selfReference, input.Element);
+                await menuModule.CallVoidAsync("attachApplicationMenu", selfReference, input.Element);
             }
         }
 
         if (menuModule is not null)
         {
-            await menuModule.InvokeVoidAsync("setEditingActive", EditingActive);
+            await menuModule.CallVoidAsync("setEditingActive", EditingActive);
         }
 
         if (focusFirstItem)
@@ -110,7 +110,7 @@ public partial class ApplicationMenu
     {
         if (menuModule is not null && fileInput is not null)
         {
-            await menuModule.InvokeVoidAsync("openFilePicker", fileInput.Element);
+            await menuModule.CallVoidAsync("openFilePicker", fileInput.Element);
         }
     }
 
@@ -198,7 +198,7 @@ public partial class ApplicationMenu
         message = null;
         CancelNoticeDismissal();
         await InvokeAsync(StateHasChanged);
-        await JavaScript.InvokeVoidAsync("routeTrace.waitForAnimationFrame");
+        await JavaScript.CallVoidAsync("routeTrace.waitForAnimationFrame");
         try
         {
             IBrowserFile file = eventArgs.File;
@@ -264,7 +264,7 @@ public partial class ApplicationMenu
         CancelNoticeDismissal();
         if (menuModule is not null)
         {
-            await menuModule.InvokeVoidAsync("detachApplicationMenu");
+            await menuModule.CallVoidAsync("detachApplicationMenu");
             await menuModule.DisposeAsync();
         }
         selfReference?.Dispose();

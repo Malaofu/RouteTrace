@@ -2,7 +2,7 @@
 
 ## Architectural direction
 
-Start with a standalone .NET 10 Blazor WebAssembly application. It downloads as
+Start with a standalone .NET 11 Blazor WebAssembly application. It downloads as
 static assets and executes in the browser, making it suitable for Azure Static
 Web Apps, GitHub Pages, or any ordinary static host.
 
@@ -76,7 +76,7 @@ Aspire provides the local development control plane:
   that run without AppHost or gateway.
 
 Pin a compatible current Aspire version during PBI-210. The standalone Blazor
-hosting integration is currently preview, so verify its .NET 10 compatibility
+hosting integration is currently preview, so verify its .NET 11 compatibility
 and record the selected version and any fallback before expanding its use.
 
 If production telemetry is wanted later, select an external OpenTelemetry

@@ -9,7 +9,7 @@ tests, commits, or pull requests.
 **Status:** Accepted  
 **Date:** 2026-07-26
 
-Route Trace is a .NET 10 Blazor WebAssembly application that publishes as static
+Route Trace is a .NET 11 Blazor WebAssembly application that publishes as static
 assets. A gateway may be added for provider constraints, but the browser app and
 domain model must not depend on a production application server.
 

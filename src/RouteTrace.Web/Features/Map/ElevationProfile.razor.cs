@@ -69,16 +69,16 @@ public partial class ElevationProfile : IAsyncDisposable
     {
         if (!dirty) return;
         dirty = false;
-        if (module is not null) await module.InvokeVoidAsync("clearProfile", MapId);
+        if (module is not null) await module.CallVoidAsync("clearProfile", MapId);
         if (!samples.Any(s => s.Height.HasValue)) return;
-        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./generated/mapAdapter.js");
-        await module.InvokeVoidAsync("drawProfile", MapId, plot, readout, coverage, samples);
+        module ??= await JS.CallAsync<IJSObjectReference>("import", "./generated/mapAdapter.js");
+        await module.CallVoidAsync("drawProfile", MapId, plot, readout, coverage, samples);
     }
 
     public async ValueTask DisposeAsync()
     {
         if (module is null) return;
-        await module.InvokeVoidAsync("clearProfile", MapId);
+        await module.CallVoidAsync("clearProfile", MapId);
         await module.DisposeAsync();
     }
 }

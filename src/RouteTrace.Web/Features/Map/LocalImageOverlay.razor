@@ -78,10 +78,10 @@
     {
         if (initializing || disposed) return;
         initializing = true;
-        module = await JavaScript.InvokeAsync<IJSObjectReference>("import", "./generated/mapAdapter.js");
+        module = await JavaScript.CallAsync<IJSObjectReference>("import", "./generated/mapAdapter.js");
         if (disposed) { await module.DisposeAsync(); return; }
         selfReference = DotNetObjectReference.Create(this);
-        await module.InvokeVoidAsync("initializeImage", host, mapId, WorkspaceId, selfReference);
+        await module.CallVoidAsync("initializeImage", host, mapId, WorkspaceId, selfReference);
     }
 
     [JSInvokable]
@@ -93,7 +93,7 @@
         if (module is null) return;
         try
         {
-            await module.InvokeVoidAsync("disposeImage", host);
+            await module.CallVoidAsync("disposeImage", host);
             await module.DisposeAsync();
         }
         catch (JSDisconnectedException)

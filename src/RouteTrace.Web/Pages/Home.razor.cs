@@ -48,7 +48,7 @@ public partial class Home
 
     protected override async Task OnInitializedAsync()
     {
-        string? storedProfile = await JavaScript.InvokeAsync<string?>("localStorage.getItem", RoutingProfileStorageKey);
+        string? storedProfile = await JavaScript.CallAsync<string?>("localStorage.getItem", RoutingProfileStorageKey);
         if (Enum.TryParse(storedProfile, true, out BicycleRoutingProfile parsedProfile) &&
             Enum.IsDefined(parsedProfile))
         {
@@ -75,7 +75,7 @@ public partial class Home
         RefreshMapDocuments();
         selection = MapSelection.None;
         await InvokeAsync(StateHasChanged);
-        await JavaScript.InvokeVoidAsync("routeTrace.waitForAnimationFrame");
+        await JavaScript.CallVoidAsync("routeTrace.waitForAnimationFrame");
         await WorkspaceStore.SaveAsync(workspace);
     }
 
@@ -255,7 +255,7 @@ public partial class Home
     {
         if (profile == routingProfile) return;
         routingProfile = profile;
-        await JavaScript.InvokeVoidAsync("localStorage.setItem", RoutingProfileStorageKey, profile.ToString());
+        await JavaScript.CallVoidAsync("localStorage.setItem", RoutingProfileStorageKey, profile.ToString());
         if (manualEditor is not { } editor || editor.AnchorPoints.Count < 2)
         {
             await InvokeAsync(StateHasChanged);

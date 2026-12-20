@@ -190,10 +190,19 @@ export function focusSelection(
         extent[2] = Math.max(extent[2], next[2]);
         extent[3] = Math.max(extent[3], next[3]);
     });
+    handle.map.updateSize();
+    let top = 64;
+    const toolbar = handle.target.closest(".home-workspace__map")?.querySelector(".manual-route-toolbar");
+    if (toolbar) {
+        const mapRect = handle.target.getBoundingClientRect();
+        const bottom = toolbar.getBoundingClientRect().bottom - mapRect.top;
+        // Leave room for the routing status line and the anchor symbol.
+        top = Math.max(top, Math.min(bottom + 48, mapRect.height - 128));
+    }
     handle.map.getView().fit(extent, {
         duration: animated ? 250 : 0,
         maxZoom: 18,
-        padding: [64, 64, 64, 64],
+        padding: [top, 64, 64, 64],
     });
 }
 

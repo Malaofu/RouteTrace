@@ -15,8 +15,10 @@ export interface ImageMapBridge {
 }
 
 export function imageMapBridge(map: OlMap): ImageMapBridge {
+    const target = map.getViewport();
+    if (!target) throw new Error("Map viewport unavailable.");
     return {
-        target: map.getViewport(),
+        target,
         toWorld: pixel => map.getCoordinateFromPixel(pixel) as Point,
         toPixel: world => map.getPixelFromCoordinate(world) as Point,
         describe: world => { const [lon, lat] = toLonLat(world); return `${lat!.toFixed(6)}, ${lon!.toFixed(6)}`; },

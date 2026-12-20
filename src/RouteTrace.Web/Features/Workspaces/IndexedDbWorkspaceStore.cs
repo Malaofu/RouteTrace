@@ -12,7 +12,7 @@ public sealed class IndexedDbWorkspaceStore(IJSRuntime javaScript) : IWorkspaceS
     public async Task<IReadOnlyList<SavedWorkspaceSummary>> ListAsync(CancellationToken cancellationToken = default)
     {
         IJSObjectReference storage = await GetModuleAsync(cancellationToken);
-        return await storage.InvokeAsync<SavedWorkspaceSummary[]>("listWorkspaces", cancellationToken) ?? [];
+        return await storage.CallAsync<SavedWorkspaceSummary[]>("listWorkspaces", cancellationToken) ?? [];
     }
 
     public async Task SaveAsync(RouteWorkspace workspace, CancellationToken cancellationToken = default)
@@ -25,7 +25,7 @@ public sealed class IndexedDbWorkspaceStore(IJSRuntime javaScript) : IWorkspaceS
             string payload = await WorkspaceCodec.EncodeAsync(workspace, cancellationToken);
             if (revision < Volatile.Read(ref requestedSaveRevision)) return;
             IJSObjectReference storage = await GetModuleAsync(cancellationToken);
-            await storage.InvokeVoidAsync("saveWorkspace", cancellationToken, new StoredWorkspaceRecord(workspace.Id, workspace.Name, payload));
+            await storage.CallVoidAsync("saveWorkspace", cancellationToken, new StoredWorkspaceRecord(workspace.Id, workspace.Name, payload));
         }
         finally
         {
@@ -36,7 +36,7 @@ public sealed class IndexedDbWorkspaceStore(IJSRuntime javaScript) : IWorkspaceS
     public async Task<WorkspaceDecodeResult> OpenAsync(Guid id, CancellationToken cancellationToken = default)
     {
         IJSObjectReference storage = await GetModuleAsync(cancellationToken);
-        string? payload = await storage.InvokeAsync<string?>("openWorkspace", cancellationToken, id);
+        string? payload = await storage.CallAsync<string?>("openWorkspace", cancellationToken, id);
         return payload is null
             ? WorkspaceDecodeResult.Failure("The saved workspace no longer exists.")
             : await WorkspaceCodec.DecodeAsync(payload, cancellationToken);
@@ -45,18 +45,18 @@ public sealed class IndexedDbWorkspaceStore(IJSRuntime javaScript) : IWorkspaceS
     public async Task<WorkspaceDecodeResult?> OpenMostRecentAsync(CancellationToken cancellationToken = default)
     {
         IJSObjectReference storage = await GetModuleAsync(cancellationToken);
-        string? payload = await storage.InvokeAsync<string?>("openMostRecentWorkspace", cancellationToken);
+        string? payload = await storage.CallAsync<string?>("openMostRecentWorkspace", cancellationToken);
         return payload is null ? null : await WorkspaceCodec.DecodeAsync(payload, cancellationToken);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         IJSObjectReference storage = await GetModuleAsync(cancellationToken);
-        await storage.InvokeVoidAsync("deleteWorkspace", cancellationToken, id);
+        await storage.CallVoidAsync("deleteWorkspace", cancellationToken, id);
     }
 
     private async Task<IJSObjectReference> GetModuleAsync(CancellationToken cancellationToken) =>
-        module ??= await javaScript.InvokeAsync<IJSObjectReference>("import", cancellationToken, "./generated/workspaceStorage.js");
+        module ??= await javaScript.CallAsync<IJSObjectReference>("import", cancellationToken, "./generated/workspaceStorage.js");
 
     public async ValueTask DisposeAsync()
     {

@@ -24,10 +24,10 @@ public partial class ThemeSelector : IAsyncDisposable
             return;
         }
 
-        module = await JavaScript.InvokeAsync<IJSObjectReference>(
+        module = await JavaScript.CallAsync<IJSObjectReference>(
             "import",
             "./generated/theme.js");
-        preference = await module.InvokeAsync<string>("initialize");
+        preference = await module.CallAsync<string>("initialize");
         StateHasChanged();
     }
 
@@ -36,7 +36,7 @@ public partial class ThemeSelector : IAsyncDisposable
         preference = value;
         if (module is not null)
         {
-            await module.InvokeVoidAsync("setPreference", value);
+            await module.CallVoidAsync("setPreference", value);
         }
     }
 
@@ -49,7 +49,7 @@ public partial class ThemeSelector : IAsyncDisposable
 
         try
         {
-            await module.InvokeVoidAsync("dispose");
+            await module.CallVoidAsync("dispose");
             await module.DisposeAsync();
         }
         catch (JSDisconnectedException)

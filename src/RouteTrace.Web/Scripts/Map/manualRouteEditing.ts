@@ -21,12 +21,12 @@ export function setManualRouteEditing(
 ): void {
     handle.editingEnabled = enabled;
     handle.editingPointAddEnabled = pointAddEnabled;
-    if (!enabled) handle.map.getTargetElement().dataset.editingLive = "false";
+    if (!enabled) handle.target.dataset.editingLive = "false";
     handle.editingModify.setActive(enabled && anchors.length > 0);
     handle.editingLineSource.clear();
     handle.editingPointSource.clear();
     if (!enabled) {
-        handle.map.getTargetElement().dataset.editingDirectionArrows = "0";
+        handle.target.dataset.editingDirectionArrows = "0";
         return;
     }
 
@@ -72,7 +72,7 @@ export function refreshEditingPointPixels(handle: MapHandle): void {
         const geometry = feature.getGeometry();
         return geometry instanceof Point ? handle.map.getPixelFromCoordinate(geometry.getCoordinates()) : null;
     }).filter(pixel => pixel !== null);
-    const target = handle.map.getTargetElement();
+    const target = handle.target;
     target.dataset.editingPointPixels = JSON.stringify(pixels);
     const line = handle.editingLineSource.getFeatures()[0]?.getGeometry();
     const resolution = handle.map.getView().getResolution();
