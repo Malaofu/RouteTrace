@@ -426,7 +426,11 @@ public partial class Home
     };
 
     private void HandleSelectionChanged(MapSelection newSelection) => selection = newSelection;
-    private void HandleFocusRequested(MapSelection _) => focusVersion++;
+    private void HandleFocusRequested(MapSelection _)
+    {
+        ClosePanel();
+        focusVersion++;
+    }
 
     private enum Panel { Workspace, Inspector, Explorer }
     private Panel? phonePanel;

@@ -142,29 +142,35 @@ function reportLayout(): void {
 
 function startSheetDrag(event: PointerEvent): void {
     if (!event.isPrimary || event.button !== 0 || !(event.target instanceof HTMLElement)) return;
-    const bar = event.target.closest<HTMLElement>(".phone-sheet__bar");
+    const bar = event.target.closest<HTMLElement>(".phone-sheet__bar, .explorer-pull");
+    const opening = bar?.classList.contains("explorer-pull");
     const sheet = bar?.parentElement;
-    if (!bar || !sheet || event.target.closest("button")) return;
+    if (!bar || !sheet || (!opening && event.target.closest("button"))) return;
 
     // The handle owns the gesture. Suppress native fling and compatibility clicks.
     if (event.pointerType === "touch") {
         bar.addEventListener("touchstart", touch => touch.preventDefault(), { once: true, passive: false });
     }
     bar.setPointerCapture(event.pointerId);
+    const surface = opening ? bar : sheet;
+    const distance = (next: PointerEvent) => next.clientY - event.clientY;
     const move = (next: PointerEvent) => {
         if (next.pointerId !== event.pointerId) return;
-        sheet.style.translate = `0 ${Math.max(0, next.clientY - event.clientY)}px`;
+        const drag = opening ? Math.max(-48, Math.min(0, distance(next))) : Math.max(0, distance(next));
+        surface.style.translate = `0 ${drag}px`;
     };
     const finish = (next: PointerEvent) => {
         if (next.pointerId !== event.pointerId) return;
         bar.removeEventListener("pointermove", move);
         bar.removeEventListener("pointerup", finish);
         bar.removeEventListener("lostpointercapture", finish);
-        sheet.style.removeProperty("translate");
-        if (next.type === "pointerup" && next.clientY - event.clientY >= 56) {
+        surface.style.removeProperty("translate");
+        if (next.type !== "pointerup") return;
+        const tap = event.pointerType === "touch" && Math.abs(distance(next)) < 10;
+        if (opening ? distance(next) <= -32 || tap : distance(next) >= 56) {
             // Keep the touch target mounted through touchend before Blazor removes the bar.
             requestAnimationFrame(() => {
-                if (bar.isConnected) bar.querySelector("button")?.click();
+                if (bar.isConnected) (opening ? bar : bar.querySelector("button"))?.click();
             });
         }
     };

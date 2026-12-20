@@ -3,7 +3,10 @@
        aria-hidden="@(!Visible)"
        @oncontextmenu="OpenBackgroundActions"
        @oncontextmenu:preventDefault>
-    <header><h2>Documents</h2></header>
+    <header>
+        <h2>Documents</h2>
+        <button type="button" class="explorer-new" @onclick="() => actions!.CreateDocumentAsync()">＋ New document</button>
+    </header>
     <DocumentTree @ref="tree"
                   Workspace="Workspace"
                   SelectedNodes="selectedNodes"

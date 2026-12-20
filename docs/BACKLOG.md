@@ -656,6 +656,8 @@ follow expected phone interaction conventions.
 
 - Opening a document leaves a usable map. On narrow screens, open panels on
   demand, one at a time, with an obvious way to return to the map.
+- Let phone users tap or swipe up to open Explorer and access its context
+  actions without a right-click.
 - Support a familiar swipe to dismiss the panel and a visible close control.
   Scrolling content must not dismiss the panel or move the map behind it.
 - Respect safe areas in portrait and landscape. Preserve selection, map position

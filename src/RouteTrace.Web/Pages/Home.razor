@@ -25,6 +25,16 @@
                      EditingPointMoved="HandleEditingPointMovedAsync"
                      EditingAnchorInserted="HandleEditingAnchorInsertedAsync"
                      EditingPointDeleteRequested="DeleteEditingPointAtAsync" />
+        @if (phoneLayout && phonePanel is null)
+        {
+            <button type="button" class="explorer-pull" aria-label="Open Explorer"
+                    @onclick="() => phonePanel = Panel.Explorer">
+                <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+                    <path d="M2 8L8 2L14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Explorer
+            </button>
+        }
         <ApplicationMenu ActiveDocument="workspace.ActiveDocument"
                          PhoneLayout="phoneLayout"
                          LayoutChanged="ChangeLayout"

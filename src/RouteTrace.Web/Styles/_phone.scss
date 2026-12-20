@@ -1,3 +1,4 @@
+.explorer-more, .explorer-new, .explorer-actions-title { display: none; }
 .phone-sheet { display: contents; }
 .home-workspace__map > .phone-sheet > :is(.workspace-panel, .gpx-inspector) { grid-area: 1 / 1 / 2 / 2; }
 
@@ -12,7 +13,98 @@
   .page .content .application-menu { top: calc(env(safe-area-inset-top) + .65rem); }
   .page .content .application-menu__popup button { min-height: 44px; }
   .page .brand span:last-child { display: none; }
-  .phone-sheet .document-explorer__row { min-height: 44px; }
+  .home-workspace__map .explorer-pull {
+    position: absolute;
+    z-index: 955;
+    bottom: 0;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding-inline: .85rem;
+    border-radius: 1rem 1rem 0 0;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    font-size: .85rem;
+    font-weight: 600;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .home-workspace__map:has(.profile button[aria-expanded="false"]) .explorer-pull {
+    grid-row: 2;
+    justify-self: end;
+    right: .5rem;
+    border: none;
+    box-shadow: none;
+  }
+
+  .home-workspace__map:has(.image-calibration:not([hidden]), .local-image-overlay__controls[open]) .explorer-pull {
+    display: none;
+  }
+
+  .phone-sheet .document-explorer > header,
+  .phone-sheet .explorer-actions-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .phone-sheet .document-explorer__row {
+    min-height: 44px;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 1.25rem 44px;
+  }
+
+  .phone-sheet .document-explorer__row .explorer-more {
+    display: block;
+    grid-column: 4;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-accent);
+    font-size: 1.35rem;
+  }
+
+  .phone-sheet .explorer-new,
+  .phone-sheet .document-explorer__actions .explorer-actions-title button {
+    white-space: nowrap;
+    display: block;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    box-shadow: none;
+  }
+
+  .phone-sheet .document-explorer__menu-dismiss { background: rgb(0 0 0 / 35%); }
+  .home-workspace .phone-sheet:has(.document-explorer__menu-dismiss, .document-explorer__dialog-backdrop) {
+    z-index: 1150;
+  }
+
+  .home-workspace .phone-sheet .document-explorer__actions {
+    inset: auto 0 env(safe-area-inset-bottom) !important;
+    margin-inline: auto;
+    width: min(100%, 28rem);
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 1rem 1rem 0 0;
+    padding: .5rem 1rem;
+    font-size: 1rem;
+    button { min-height: 44px; font-size: 1rem; }
+    kbd, button:disabled, .document-explorer__action-separator { display: none; }
+  }
+
+  .phone-sheet .document-explorer__dialog-backdrop {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
 
   .home-workspace .phone-sheet { display: none; }
   .home-workspace .phone-sheet--open {
