@@ -1,31 +1,26 @@
 # Project status
 
-**Phase:** Image-assisted route editing
-**Current PBI:** PBI-076 — Existing-elevation profile (complete)
+**Current PBI:** PBI-077 — Phone-friendly side panels (in progress)
 
 ## Current state
 
-- Elevation expands beneath the map for the selected track, segment, route or
-  document. It reads GPX heights locally and makes no elevation service calls.
-- Cumulative distance includes points without height. Gaps interrupt the curve,
-  and separate segments and routes never add connecting distance or lines.
-- Hover, touch and keyboard inspection link the readout to a temporary map
-  marker. Panels clear while inspecting a reading.
-- Image calibration through PBI-111 remains available.
+- On phones, View opens Workspace, Explorer or Inspector one at a time.
+  Importing a GPX or starting a route edit returns to the map. A downward
+  swipe on the sheet header or the Close button dismisses it.
+- Desktop visibility preferences are independent of the phone sheet.
+- The .NET 11 upgrade and PBI-076 are merged.
 
 ## Verification
 
-- Release build, strict TypeScript and formatting checks passed.
-- WebAssembly AOT publish passed with precompression disabled on retry. Both
-  profile browser tests passed against the published app.
-- 95 .NET tests, 14 script tests and two focused Playwright tests passed.
-  No unresolved failures in these checks. Full browser regression suite unrun.
-- Verified offline interaction at 1280 and 390 CSS pixels. See README for the
-  repeatable FX-ELE-001 checks.
-- Restore required a command-line exception to warning escalation for NU1903
-  on Microsoft.Extensions.Validation 10.0.10 (GHSA-rqwp-67g9-2w53).
-  The advisory remains open and can block default restore.
+- Release build and frontend type checking passed.
+- Chromium touch emulation covered 402 × 874 and 874 × 402, switching sheets,
+  scrolling content, dismissal and retaining the selected elevation track.
+  Desktop View controls, route editing and desktop and phone elevation tests passed.
+- Physical iPhone 16 Pro verification is pending.
 
 ## Next action
 
-- Await explicit selection of another PBI. CURRENT_PBI.md remains PBI-076.
+On the phone, import a GPX, pan and zoom, then open each panel from View.
+Scroll its contents and dismiss with Close or a downward swipe on the handle.
+Check that the map stays in place. Rotate with a selection and unsaved edits,
+check the camera and home indicator clearances, then confirm the edits survive.

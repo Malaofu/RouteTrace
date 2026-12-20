@@ -120,6 +120,20 @@ public partial class ApplicationMenu
         await exportCommand.TryExecuteAsync();
     }
 
+    [Parameter] public bool PhoneLayout { get; set; }
+    [Parameter] public EventCallback<bool> LayoutChanged { get; set; }
+    [Parameter] public bool WorkspaceVisible { get; set; }
+    [Parameter] public EventCallback WorkspaceRequested { get; set; }
+
+    [JSInvokable]
+    public Task SetPhoneLayout(bool compact) => LayoutChanged.InvokeAsync(compact);
+
+    private Task ToggleWorkspaceAsync()
+    {
+        activeMenu = null;
+        return WorkspaceRequested.InvokeAsync();
+    }
+
     private async Task ToggleInspectorAsync()
     {
         activeMenu = null;

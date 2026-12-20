@@ -98,6 +98,9 @@ export function attachApplicationMenu(
     input: HTMLInputElement,
 ): void {
     reference = dotNetReference;
+    phone.addEventListener("change", reportLayout);
+    document.addEventListener("pointerdown", startSheetDrag);
+    reportLayout();
     fileInput = input;
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("click", handleDocumentClick);
@@ -108,6 +111,8 @@ export function attachApplicationMenu(
 }
 
 export function detachApplicationMenu(): void {
+    phone.removeEventListener("change", reportLayout);
+    document.removeEventListener("pointerdown", startSheetDrag);
     document.removeEventListener("keydown", handleKeyDown);
     document.removeEventListener("click", handleDocumentClick);
     document.removeEventListener("dragenter", handleDragEnter);
@@ -126,4 +131,44 @@ export function openFilePicker(input: HTMLInputElement): void {
 
 export function setEditingActive(active: boolean): void {
     editingActive = active;
+}
+
+// Include short landscape phones even when their width exceeds the portrait breakpoint.
+const phone = matchMedia("(max-width: 52rem), (max-height: 32rem) and (pointer: coarse)");
+
+function reportLayout(): void {
+    void reference?.invokeMethodAsync("SetPhoneLayout", phone.matches);
+}
+
+function startSheetDrag(event: PointerEvent): void {
+    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof HTMLElement)) return;
+    const bar = event.target.closest<HTMLElement>(".phone-sheet__bar");
+    const sheet = bar?.parentElement;
+    if (!bar || !sheet || event.target.closest("button")) return;
+
+    // The handle owns the gesture. Suppress native fling and compatibility clicks.
+    if (event.pointerType === "touch") {
+        bar.addEventListener("touchstart", touch => touch.preventDefault(), { once: true, passive: false });
+    }
+    bar.setPointerCapture(event.pointerId);
+    const move = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return;
+        sheet.style.translate = `0 ${Math.max(0, next.clientY - event.clientY)}px`;
+    };
+    const finish = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return;
+        bar.removeEventListener("pointermove", move);
+        bar.removeEventListener("pointerup", finish);
+        bar.removeEventListener("lostpointercapture", finish);
+        sheet.style.removeProperty("translate");
+        if (next.type === "pointerup" && next.clientY - event.clientY >= 56) {
+            // Keep the touch target mounted through touchend before Blazor removes the bar.
+            requestAnimationFrame(() => {
+                if (bar.isConnected) bar.querySelector("button")?.click();
+            });
+        }
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", finish);
+    bar.addEventListener("lostpointercapture", finish);
 }
