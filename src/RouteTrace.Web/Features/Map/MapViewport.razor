@@ -16,7 +16,8 @@
          data-selected-document="@(Selection.WholeDocument ? "true" : "false")"
          data-selected-waypoint-group="@(Selection.WaypointGroup ? "true" : "false")">
     </div>
-    <LocalImageOverlay @key="WorkspaceId" @ref="imageOverlay" WorkspaceId="WorkspaceId" Saving="ImageSaving" />
+    <LocalImageOverlay @key="WorkspaceId" @ref="imageOverlay" WorkspaceId="WorkspaceId" Saving="ImageSaving"
+                       TraceRequested="TraceRequested" Tracing="Tracing" Editing="EditingEnabled" />
     @if (hoveredWaypoint is not null)
     {
         <aside class="map-poi-tooltip" role="tooltip" style="left: @(hoveredWaypoint.Left)px; top: @(hoveredWaypoint.Top)px; --map-poi-pin-height: @(HoveredPinHeight())px">
@@ -38,7 +39,7 @@
         </div>
     }
 </div>
-@if (Documents.Count > 0 && Documents.All(document => document.Geometry.Tracks.Count == 0 && document.Geometry.Routes.Count == 0 && document.Geometry.Waypoints.Count == 0))
+@if (!EditingEnabled && Documents.Count > 0 && Documents.All(document => document.Geometry.Tracks.Count == 0 && document.Geometry.Routes.Count == 0 && document.Geometry.Waypoints.Count == 0))
 {
     <div class="map-viewport__empty" role="status">This GPX document contains no mappable content.</div>
 }

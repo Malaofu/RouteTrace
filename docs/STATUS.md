@@ -1,31 +1,25 @@
 # Project status
 
-**Current PBI:** PBI-077 — Phone-friendly side panels (complete)
+**Current PBI:** PBI-120 — Manual routed tracing over an image (in progress)
 
 ## Current state
 
-- On phones, View opens Workspace, Explorer or Inspector one at a time.
-  Importing a GPX or starting a route edit returns to the map. A downward
-  swipe on the sheet header or the Close button dismisses it.
-- Tap or swipe up on Explorer to open it directly. Row menus expose the
-  available actions, and New document is in the Explorer heading.
-- Desktop visibility preferences are independent of the phone sheet.
-- The .NET 11 upgrade and PBI-076 are merged.
+- Route image opens a new trace in a separate GPX document. The existing
+  bicycle editor handles anchors, corrections, reversal and undo.
+- Visibility toggles independently of the image opacity and alignment.
+  Cancelling and discarding removes the draft and restores the prior selection.
+- See README for the manual tracing and export steps.
 
 ## Verification
 
-- Release build and frontend type checking passed.
-- Chromium touch emulation covered 402 × 874 and 874 × 402, switching sheets,
-  scrolling content, dismissal and retaining the selected elevation track.
-  Desktop View controls, route editing and desktop and phone elevation tests passed.
-- All eight focused browser tests passed. The desktop rename and reload
-  test timed out once and passed on an isolated rerun.
-- The user accepted the updated iPhone 16 Pro preview after the Explorer
-  shortcut and touch actions were added.
+- Release build, frontend type checking and formatting of changed C# passed.
+- Five focused Playwright tests passed with simulated routing. They cover
+  phone image controls, discard, insertion and reversal, existing route
+  editing, GPX download and phone panel interactions.
+- The private preview opened at 402 × 874 in Chromium. Physical phone
+  testing and live routing have not been verified for this change.
 
-## Manual regression check
+## Next action
 
-Pull up Explorer and use a row menu to hide, show or center a track.
-Scroll its contents and dismiss with Close or a downward swipe on the handle.
-Rotate with a selection and unsaved edits. Check map position, safe areas
-and that the edits survive.
+Confirm FX-PAIR-001 for acceptance per FIXTURES.md. Compare a corrected
+trace and exported GPX to the original 39-point track and record anchor count.

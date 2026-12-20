@@ -358,3 +358,61 @@ test("escape closes unchanged editing and offers keep or discard after changes",
     await expect(map).toHaveAttribute("data-editing", "false");
     await expect.poll(() => storedWorkspacePayload(page)).not.toBe(before);
 });
+
+test.describe("phone image tracing", () => {
+    test.use({ hasTouch: true, viewport: { width: 402, height: 874 } });
+
+    test.beforeEach(async ({ page }) => {
+        test.setTimeout(90000);
+        await page.route("https://tile.openstreetmap.org/**", route => route.abort());
+        await page.goto("/");
+        await page.locator('input[accept*=".gpx"]').setInputFiles(minimalTrack);
+        await expect(page.locator(".profile")).toBeVisible();
+        await page.locator(".local-image-overlay summary").tap();
+        await expect(page.getByRole("button", { name: "Trace route" })).toBeHidden();
+        await page.getByLabel("Import or replace image").setInputFiles(
+            path.resolve("../../tests/RouteTrace.TestData/FX-IMG-003-distorted-route.png"));
+        await expect(page.locator("[data-save-status]")).toHaveText("Image saved locally.");
+        await page.getByRole("button", { name: "Trace route" }).tap();
+        await expect(page.locator(".manual-route-toolbar")).toHaveAttribute("data-tracing", "true");
+    });
+
+    test("image visibility and opacity preserve alignment and cancel removes the draft", async ({ page }) => {
+        const image = page.getByAltText("Imported route reference");
+        await page.getByLabel("Image opacity").fill("35");
+        await expect(image).toHaveCSS("opacity", "0.35");
+        const transform = await image.evaluate(node => getComputedStyle(node).transform);
+        await page.getByRole("button", { name: "Hide image" }).tap();
+        await expect(image).toBeHidden();
+        await page.getByRole("button", { name: "Show image" }).tap();
+        await expect(image).toBeVisible();
+        await expect(image).toHaveCSS("opacity", "0.35");
+        await expect(image).toHaveCSS("transform", transform);
+        const map = page.locator(".map-viewport");
+        await expect(map).toHaveAttribute("data-visible-documents", "2");
+        await map.tap({ position: { x: 120, y: 380 } });
+        await expect(map).toHaveAttribute("data-editing-points", "1");
+        await page.getByRole("button", { name: "Cancel", exact: true }).tap();
+        await page.getByRole("button", { name: "Discard changes" }).tap();
+        await expect(map).toHaveAttribute("data-visible-documents", "1");
+        await expect(map).toHaveAttribute("data-editing", "false");
+        await expect(image).toBeVisible();
+    });
+
+    test("the trace editor can insert a correction and reverse the routed line", async ({ page }) => {
+        const map = page.locator(".map-viewport");
+        await map.tap({ position: { x: 85, y: 350 } });
+        await expect(map).toHaveAttribute("data-editing-points", "1");
+        await map.tap({ position: { x: 315, y: 420 } });
+        await expect(map).toHaveAttribute("data-editing-points", "2");
+        const original = await editingPointPixels(map);
+        const [x, y] = widestSegmentMidpoint(original);
+        await map.tap({ position: { x: x!, y: y! } });
+        await expect(map).toHaveAttribute("data-editing-points", "3");
+        await page.getByRole("button", { name: "Reverse" }).tap();
+        await expect.poll(async () => (await editingPointPixels(map))[0]).toEqual(original[1]);
+        await page.getByRole("button", { name: "Done" }).tap();
+        await expect(map).toHaveAttribute("data-editing", "false");
+        await expect(map).toHaveAttribute("data-visible-documents", "2");
+    });
+});

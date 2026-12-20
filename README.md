@@ -193,6 +193,19 @@ Run the browser-independent transform tests with `npm run test:logic` from
 `src/RouteTrace.Web` (Node.js 24). Browser tests exercise calibration and storage
 alongside the existing map workflows.
 
+## Trace a bicycle route from an image
+
+1. Open **Route image**, import a map screenshot and align it with the roads.
+   Choose **Trace route** to start a separate document in this workspace.
+2. Tap the start and the next bend or destination. The image stays local.
+   Routing sends the anchor coordinates to brouter.de. Wait for the route
+   to update before placing another anchor.
+3. Use **Hide image** or **Show image** to compare roads without changing
+   opacity. If a leg takes the wrong road, tap the line to insert an anchor
+   and drag it to the desired road. **Reverse** flips the whole trace.
+4. Choose **Done** and then **File → Download GPX**. To abandon the draft,
+   choose **Cancel** and discard the changes.
+
 ## License
 
 Route Trace is available under the [MIT License](LICENSE).

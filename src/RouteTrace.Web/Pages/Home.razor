@@ -12,6 +12,7 @@
 <div class="home-workspace">
     <section class="home-workspace__map" aria-label="Map workspace">
         <MapViewport Documents="MapDocuments" WorkspaceId="workspace.Id" ImageSaving="EnsureImageWorkspaceSavedAsync"
+                     TraceRequested="StartImageTraceAsync" Tracing="tracing"
                      ProfileDocument="@(selection.DocumentId is Guid id ? workspace.Documents.FirstOrDefault(d => d.Id == id)?.Document : workspace.ActiveDocument?.Document)"
                      Selection="selection"
                      FocusVersion="focusVersion"
@@ -56,7 +57,7 @@
             </PhoneSheet>
         }
         <ManualRouteToolbar Active="@(manualEditor is not null)"
-                            Title="@manualEditorTitle"
+                            Title="@manualEditorTitle" Tracing="tracing"
                             PointCount="@(manualEditor?.AnchorPoints.Count ?? 0)"
                             SelectedIndex="selectedEditingPoint"
                             IsLoop="@(manualEditor?.IsLoop ?? false)"
@@ -67,14 +68,15 @@
                             RoutingMessage="@routingMessage"
                             RoutingProfile="@routingProfile"
                             RoutingProfileChanged="HandleRoutingProfileChangedAsync"
-                            FinishRequested="FinishManualRoute"
+                            FinishRequested="FinishEditingAsync"
+                            CancelRequested="RequestCloseManualRouteAsync"
                             UndoRequested="UndoManualEditAsync"
                             RedoRequested="RedoManualEditAsync"
                             DeleteRequested="DeleteEditingPointAsync"
                             ReverseRequested="ReverseManualRouteAsync"
                             CloseLoopRequested="CloseManualRouteLoopAsync"
                             ClearRequested="ClearManualRouteAsync" />
-        @if (workspace.ActiveDocument is not null && (phoneLayout || inspectorVisible))
+        @if (workspace.ActiveDocument is not null && (phoneLayout || InspectorVisible))
         {
             <PhoneSheet Open="@(phonePanel == Panel.Inspector)" Closed="ClosePanel">
                 <GpxInspector Document="workspace.ActiveDocument.Document" SelectionChanged="HandleSelectionChanged" />
