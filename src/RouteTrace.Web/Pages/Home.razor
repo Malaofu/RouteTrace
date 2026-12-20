@@ -25,9 +25,23 @@
                      EditingPointMoved="HandleEditingPointMovedAsync"
                      EditingAnchorInserted="HandleEditingAnchorInsertedAsync"
                      EditingPointDeleteRequested="DeleteEditingPointAtAsync" />
+        @if (phoneLayout && phonePanel is null)
+        {
+            <button type="button" class="explorer-pull" aria-label="Open Explorer"
+                    @onclick="() => phonePanel = Panel.Explorer">
+                <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+                    <path d="M2 8L8 2L14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                Explorer
+            </button>
+        }
         <ApplicationMenu ActiveDocument="workspace.ActiveDocument"
-                         InspectorVisible="inspectorVisible"
-                         ExplorerVisible="explorerVisible"
+                         PhoneLayout="phoneLayout"
+                         LayoutChanged="ChangeLayout"
+                         WorkspaceVisible="@(phonePanel == Panel.Workspace)"
+                         WorkspaceRequested="ToggleWorkspace"
+                         InspectorVisible="InspectorVisible"
+                         ExplorerVisible="ExplorerVisible"
                          EditingActive="@(manualEditor is not null)"
                          DocumentImported="HandleDocumentImported"
                          InspectorVisibilityChanged="HandleInspectorVisibilityChanged"
@@ -37,7 +51,9 @@
                          EditCloseRequested="RequestCloseManualRouteAsync" />
         @if (manualEditor is null)
         {
-            <WorkspacePanel @ref="workspacePanel" Workspace="workspace" WorkspaceChanged="HandleWorkspaceChangedAsync" WorkspaceDeleted="HandleWorkspaceDeleted" />
+            <PhoneSheet Open="@(phonePanel == Panel.Workspace)" Closed="ClosePanel">
+                <WorkspacePanel @ref="workspacePanel" Workspace="workspace" WorkspaceChanged="HandleWorkspaceChangedAsync" WorkspaceDeleted="HandleWorkspaceDeleted" />
+            </PhoneSheet>
         }
         <ManualRouteToolbar Active="@(manualEditor is not null)"
                             Title="@manualEditorTitle"
@@ -58,18 +74,22 @@
                             ReverseRequested="ReverseManualRouteAsync"
                             CloseLoopRequested="CloseManualRouteLoopAsync"
                             ClearRequested="ClearManualRouteAsync" />
-        @if (workspace.ActiveDocument is not null && inspectorVisible)
+        @if (workspace.ActiveDocument is not null && (phoneLayout || inspectorVisible))
         {
-            <GpxInspector Document="workspace.ActiveDocument.Document" SelectionChanged="HandleSelectionChanged" />
+            <PhoneSheet Open="@(phonePanel == Panel.Inspector)" Closed="ClosePanel">
+                <GpxInspector Document="workspace.ActiveDocument.Document" SelectionChanged="HandleSelectionChanged" />
+            </PhoneSheet>
         }
     </section>
-    <DocumentExplorer Workspace="workspace"
-                      Selection="selection"
-                      Visible="explorerVisible"
-                      WorkspaceChanged="HandleWorkspaceChangedAsync"
-                      SelectionChanged="HandleSelectionChanged"
-                      FocusRequested="HandleFocusRequested"
-                      EditRequested="StartEditingTargetAsync" />
+    <PhoneSheet Open="@(phonePanel == Panel.Explorer)" Closed="ClosePanel">
+        <DocumentExplorer Workspace="workspace"
+                          Selection="selection"
+                          Visible="ExplorerVisible"
+                          WorkspaceChanged="HandleWorkspaceChangedAsync"
+                          SelectionChanged="HandleSelectionChanged"
+                          FocusRequested="HandleFocusRequested"
+                          EditRequested="StartEditingTargetAsync" />
+    </PhoneSheet>
 </div>
 
 @if (editExitConfirmationVisible)

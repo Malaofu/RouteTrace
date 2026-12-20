@@ -43,11 +43,18 @@
                 <span>Explorer</span>
                 <kbd>Ctrl+E</kbd>
             </button>
-            <button @ref="inspectorButton" type="button" role="menuitemcheckbox" aria-checked="@(InspectorVisible ? "true" : "false")" @onclick="ToggleInspectorAsync">
+            <button @ref="inspectorButton" disabled="@(PhoneLayout && ActiveDocument is null)" type="button" role="menuitemcheckbox" aria-checked="@(InspectorVisible ? "true" : "false")" @onclick="ToggleInspectorAsync">
                 <span class="application-menu__icon" aria-hidden="true">@(InspectorVisible ? "✓" : "")</span>
                 <span>Inspector</span>
                 <kbd>Ctrl+I</kbd>
             </button>
+            @if (PhoneLayout && !EditingActive)
+            {
+                <button type="button" role="menuitemcheckbox" aria-checked="@(WorkspaceVisible ? "true" : "false")" @onclick="ToggleWorkspaceAsync">
+                    <span class="application-menu__icon" aria-hidden="true">@(WorkspaceVisible ? "✓" : "")</span>
+                    <span>Workspace</span>
+                </button>
+            }
         </div>
     }
 

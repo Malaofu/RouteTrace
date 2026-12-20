@@ -157,7 +157,7 @@ public partial class DocumentExplorerActions
         CloseActions();
     }
 
-    private async Task CreateDocumentAsync()
+    public async Task CreateDocumentAsync()
     {
         var document = new RouteDocument(metadata: new RouteMetadata("Untitled document"));
         await WorkspaceChanged.InvokeAsync(Workspace.AddDocument(document));

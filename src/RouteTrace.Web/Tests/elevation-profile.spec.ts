@@ -37,6 +37,8 @@ test.describe("phone profile", () => {
         await page.goto("/");
         await page.locator('input[accept*=".gpx"]').setInputFiles(
             "../../tests/RouteTrace.TestData/FX-ELE-001-elevation-coverage.gpx");
+        await page.getByRole("button", { name: "View", exact: true }).tap();
+        await page.getByRole("menuitemcheckbox", { name: /Explorer/ }).tap();
         await page.locator(".document-explorer__label").filter({ hasText: "Partial elevation" }).click();
         await page.getByRole("button", { name: "View", exact: true }).click();
         await page.getByRole("menuitemcheckbox", { name: /Explorer/ }).click();

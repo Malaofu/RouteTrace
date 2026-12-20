@@ -38,6 +38,8 @@ else
                         @DocumentName(workspaceDocument)
                     </button>
                     <VisibilityStatus Name="@DocumentName(workspaceDocument)" Visible="workspaceDocument.IsVisible" />
+                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                            aria-label="Actions for @documentTarget.Name" @onclick="args => OpenActionsAsync(documentTarget, args)">⋯</button>
                 </div>
                 @if (documentExpanded)
                 {
@@ -75,6 +77,8 @@ else
                                         <span class="document-explorer__count">@track.Segments.Count segment(s)</span>
                                     </button>
                                     <VisibilityStatus Name="@trackName" Visible="trackVisible" />
+                                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                                            aria-label="Actions for @trackTarget.Name" @onclick="args => OpenActionsAsync(trackTarget, args)">⋯</button>
                                 </div>
                                 @if (trackExpanded)
                                 {
@@ -107,6 +111,8 @@ else
                                                         <span class="document-explorer__count">@segmentPointCount points</span>
                                                     </button>
                                                     <VisibilityStatus Name="@segmentName" Visible="segmentVisible" />
+                                                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                                                            aria-label="Actions for @segmentTarget.Name" @onclick="args => OpenActionsAsync(segmentTarget, args)">⋯</button>
                                                 </div>
                                             </li>
                                         }
@@ -139,6 +145,8 @@ else
                                         <span class="document-explorer__count">@route.Points.Count points</span>
                                     </button>
                                     <VisibilityStatus Name="@routeName" Visible="routeVisible" />
+                                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                                            aria-label="Actions for @routeTarget.Name" @onclick="args => OpenActionsAsync(routeTarget, args)">⋯</button>
                                 </div>
                             </li>
                         }
@@ -172,6 +180,8 @@ else
                                         <span class="document-explorer__count">@document.Waypoints.Count</span>
                                     </button>
                                     <VisibilityStatus Name="Points of interest" Visible="poiVisible" />
+                                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                                            aria-label="Actions for @poiTarget.Name" @onclick="args => OpenActionsAsync(poiTarget, args)">⋯</button>
                                 </div>
                                 @if (poiExpanded)
                                 {
@@ -200,6 +210,8 @@ else
                                                         @waypointName
                                                     </button>
                                                     <VisibilityStatus Name="@waypointName" Visible="waypointVisible" />
+                                                    <button type="button" class="explorer-more" aria-haspopup="menu"
+                                                            aria-label="Actions for @waypointTarget.Name" @onclick="args => OpenActionsAsync(waypointTarget, args)">⋯</button>
                                                 </div>
                                             </li>
                                         }

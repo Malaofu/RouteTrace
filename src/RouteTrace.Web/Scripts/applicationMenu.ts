@@ -98,6 +98,9 @@ export function attachApplicationMenu(
     input: HTMLInputElement,
 ): void {
     reference = dotNetReference;
+    phone.addEventListener("change", reportLayout);
+    document.addEventListener("pointerdown", startSheetDrag);
+    reportLayout();
     fileInput = input;
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("click", handleDocumentClick);
@@ -108,6 +111,8 @@ export function attachApplicationMenu(
 }
 
 export function detachApplicationMenu(): void {
+    phone.removeEventListener("change", reportLayout);
+    document.removeEventListener("pointerdown", startSheetDrag);
     document.removeEventListener("keydown", handleKeyDown);
     document.removeEventListener("click", handleDocumentClick);
     document.removeEventListener("dragenter", handleDragEnter);
@@ -126,4 +131,50 @@ export function openFilePicker(input: HTMLInputElement): void {
 
 export function setEditingActive(active: boolean): void {
     editingActive = active;
+}
+
+// Include short landscape phones even when their width exceeds the portrait breakpoint.
+const phone = matchMedia("(max-width: 52rem), (max-height: 32rem) and (pointer: coarse)");
+
+function reportLayout(): void {
+    void reference?.invokeMethodAsync("SetPhoneLayout", phone.matches);
+}
+
+function startSheetDrag(event: PointerEvent): void {
+    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof HTMLElement)) return;
+    const bar = event.target.closest<HTMLElement>(".phone-sheet__bar, .explorer-pull");
+    const opening = bar?.classList.contains("explorer-pull");
+    const sheet = bar?.parentElement;
+    if (!bar || !sheet || (!opening && event.target.closest("button"))) return;
+
+    // The handle owns the gesture. Suppress native fling and compatibility clicks.
+    if (event.pointerType === "touch") {
+        bar.addEventListener("touchstart", touch => touch.preventDefault(), { once: true, passive: false });
+    }
+    bar.setPointerCapture(event.pointerId);
+    const surface = opening ? bar : sheet;
+    const distance = (next: PointerEvent) => next.clientY - event.clientY;
+    const move = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return;
+        const drag = opening ? Math.max(-48, Math.min(0, distance(next))) : Math.max(0, distance(next));
+        surface.style.translate = `0 ${drag}px`;
+    };
+    const finish = (next: PointerEvent) => {
+        if (next.pointerId !== event.pointerId) return;
+        bar.removeEventListener("pointermove", move);
+        bar.removeEventListener("pointerup", finish);
+        bar.removeEventListener("lostpointercapture", finish);
+        surface.style.removeProperty("translate");
+        if (next.type !== "pointerup") return;
+        const tap = event.pointerType === "touch" && Math.abs(distance(next)) < 10;
+        if (opening ? distance(next) <= -32 || tap : distance(next) >= 56) {
+            // Keep the touch target mounted through touchend before Blazor removes the bar.
+            requestAnimationFrame(() => {
+                if (bar.isConnected) (opening ? bar : bar.querySelector("button"))?.click();
+            });
+        }
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", finish);
+    bar.addEventListener("lostpointercapture", finish);
 }

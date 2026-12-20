@@ -1,0 +1,16 @@
+<div class="phone-sheet @(Open ? "phone-sheet--open" : null)">
+    @if (Open)
+    {
+        <div class="phone-sheet__bar">
+            <span class="phone-sheet__handle" aria-hidden="true"></span>
+            <button type="button" @onclick="Closed">Close</button>
+        </div>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

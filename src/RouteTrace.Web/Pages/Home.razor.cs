@@ -71,6 +71,7 @@ public partial class Home
 
     private async Task HandleDocumentImported(ImportedGpxDocument importedDocument)
     {
+        ClosePanel();
         workspace = workspace.AddDocument(importedDocument.Document, importedDocument.SourceFileName);
         RefreshMapDocuments();
         selection = MapSelection.None;
@@ -116,6 +117,7 @@ public partial class Home
         EditableLineTarget editableTarget = target.Value;
         Guid documentId = requestedTarget.Document.Id;
         WorkspaceDocument document = workspace.Documents.Single(item => item.Id == documentId);
+        ClosePanel();
         manualEditor = new ManualRouteEditor(
             editableTarget.GetPoints(document.Document),
             editableTarget.GetAnchorIndices(document.Document));
@@ -424,11 +426,40 @@ public partial class Home
     };
 
     private void HandleSelectionChanged(MapSelection newSelection) => selection = newSelection;
-    private void HandleFocusRequested(MapSelection _) => focusVersion++;
+    private void HandleFocusRequested(MapSelection _)
+    {
+        ClosePanel();
+        focusVersion++;
+    }
 
-    private void HandleInspectorVisibilityChanged(bool visible) => inspectorVisible = visible;
+    private enum Panel { Workspace, Inspector, Explorer }
+    private Panel? phonePanel;
+    private bool phoneLayout;
+    private bool InspectorVisible => phoneLayout ? phonePanel == Panel.Inspector : inspectorVisible;
+    private bool ExplorerVisible => phoneLayout ? phonePanel == Panel.Explorer : explorerVisible;
 
-    private void HandleExplorerVisibilityChanged(bool visible) => explorerVisible = visible;
+    private void ChangeLayout(bool compact)
+    {
+        phoneLayout = compact;
+        ClosePanel();
+    }
+
+    private void ClosePanel() => phonePanel = null;
+
+    private void ToggleWorkspace() =>
+        phonePanel = phonePanel == Panel.Workspace ? null : Panel.Workspace;
+
+    private void HandleInspectorVisibilityChanged(bool visible)
+    {
+        if (phoneLayout) phonePanel = visible ? Panel.Inspector : null;
+        else inspectorVisible = visible;
+    }
+
+    private void HandleExplorerVisibilityChanged(bool visible)
+    {
+        if (phoneLayout) phonePanel = visible ? Panel.Explorer : null;
+        else explorerVisible = visible;
+    }
 
     private void RefreshMapDocuments()
     {
