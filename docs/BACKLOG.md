@@ -866,7 +866,7 @@ alignment is an optional workflow, not a dependency of manual tracing.
 
 ## PBI-120 — Manual routed tracing over an image
 
-**Status:** In progress — paired-route acceptance pending
+**Status:** In progress — paired export verified with replayed routing
 
 **Goal:** Recreate an image route by placing a relatively small number of
 anchors and routing between them.
