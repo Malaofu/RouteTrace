@@ -644,7 +644,7 @@ without calling an elevation provider.
 
 ## PBI-077 — Phone-friendly side panels
 
-**Status:** In progress — awaiting iPhone 16 Pro verification
+**Status:** Complete
 
 **Goal:** Keep the map accessible when switching between Workspace, Inspector
 and Explorer on a phone.

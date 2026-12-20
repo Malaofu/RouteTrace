@@ -1,6 +1,6 @@
 # Project status
 
-**Current PBI:** PBI-077 — Phone-friendly side panels (in progress)
+**Current PBI:** PBI-077 — Phone-friendly side panels (complete)
 
 ## Current state
 
@@ -18,13 +18,14 @@
 - Chromium touch emulation covered 402 × 874 and 874 × 402, switching sheets,
   scrolling content, dismissal and retaining the selected elevation track.
   Desktop View controls, route editing and desktop and phone elevation tests passed.
-- iPhone 16 Pro feedback on the initial version confirmed improved access
-  and identified extra taps and missing touch actions. The updated shortcut
-  and row actions passed emulation and await device verification.
+- All eight focused browser tests passed. The desktop rename and reload
+  test timed out once and passed on an isolated rerun.
+- The user accepted the updated iPhone 16 Pro preview after the Explorer
+  shortcut and touch actions were added.
 
-## Next action
+## Manual regression check
 
-On the phone, pull up Explorer and use a row menu to hide, show or center a track.
+Pull up Explorer and use a row menu to hide, show or center a track.
 Scroll its contents and dismiss with Close or a downward swipe on the handle.
-Check that the map stays in place. Rotate with a selection and unsaved edits,
-check the camera and home indicator clearances, then confirm the edits survive.
+Rotate with a selection and unsaved edits. Check map position, safe areas
+and that the edits survive.
