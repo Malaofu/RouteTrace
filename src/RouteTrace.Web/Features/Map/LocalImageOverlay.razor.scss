@@ -163,3 +163,23 @@
   p { margin: .4rem 0; }
   button { min-height: 44px; padding-inline: .5rem; }
 }
+
+.route-mask {
+  pointer-events: auto;
+  width: min(94vw, 46rem);
+  max-height: 94dvh;
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+
+  &::backdrop { background: #0008; }
+  p { margin: .4rem 0; }
+  div, > label { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-block: .4rem; }
+  input[type=range] { flex: 1; min-width: 6rem; }
+  button, select, input[type=color] { min-height: 2.6rem; }
+  .route-mask__view { justify-content: center; background: #111; }
+  canvas { max-width: 100%; max-height: 46dvh; cursor: crosshair; }
+}
