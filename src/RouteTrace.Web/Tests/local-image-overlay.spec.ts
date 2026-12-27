@@ -26,17 +26,17 @@ test("imports local fixtures, adjusts opacity, passes map gestures through and r
     await expect(image).toHaveCSS("opacity", "0.25");
 
     const map = page.getByRole("application", { name: "Interactive route map" });
-    await expect(map.locator("canvas")).toBeVisible();
+    await expect(map.locator(".route-base-map canvas")).toBeVisible();
     const bounds = (await map.boundingBox())!;
     const x = bounds.x + bounds.width * .55;
     const y = bounds.y + bounds.height * .5;
     expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest(".ol-viewport") !== null, { x, y })).toBe(true);
-    const before = await map.locator("canvas").screenshot();
+    const before = await image.evaluate(element => element.style.transform);
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 100, y + 60, { steps: 10 });
     await page.mouse.up();
-    await expect.poll(async () => (await map.locator("canvas").screenshot()).equals(before)).toBe(false);
+    await expect.poll(() => image.evaluate(element => element.style.transform)).not.toBe(before);
 
     await input.setInputFiles(distorted);
     await expect(page.locator(".local-image-overlay [data-image-status]")).toContainText("FX-IMG-003");
