@@ -3,12 +3,19 @@
 
 <div class="local-image-overlay @(Tracing ? "is-tracing" : null)" data-workspace-id="@WorkspaceId" @ref="host">
     <img class="local-image-overlay__image @(Tracing && muted ? "is-muted" : null)" alt="Imported route reference" hidden />
+    <svg class="geographic-trace" aria-label="Approximate image trace" width="100%" height="100%">
+        <polyline data-geographic-line fill="none" stroke="#9235ed" stroke-width="4" stroke-dasharray="9 5" stroke-linejoin="round" />
+    </svg>
     <div class="local-image-overlay__markers" aria-hidden="true"></div>
     <details class="local-image-overlay__controls" open="@Tracing">
         <summary>Route image</summary>
         <button type="button" class="trace-start" data-align disabled="@Editing">Auto-align image</button>
         <button type="button" class="trace-start" data-mask-open disabled="@Editing">Detect route colour</button>
         <button type="button" class="trace-start" data-path-open hidden disabled="@Editing">Review centreline</button>
+        <div data-trace-panel hidden>
+            <label><input type="checkbox" /> Approximate trace · purple dashes</label>
+            <span role="status"></span>
+        </div>
         <button type="button" class="trace-start" disabled="@Editing" @onclick="TraceRequested">Trace route</button>
         <small class="trace-start">Align the image first. Tracing creates a new GPX document.</small>
         <label>Import or replace image

@@ -55,3 +55,9 @@ request.
 4. Leave `CURRENT_PBI.md` unchanged until the user explicitly selects the next
    PBI.
 5. Summarise changed files, verification, and unresolved issues concisely.
+
+## Visual pull requests
+
+For changes with a visible result, include a screenshot, comparison image
+or short GIF in the pull request description when useful for review.
+Use approved fixtures and label controlled comparisons and simulations.

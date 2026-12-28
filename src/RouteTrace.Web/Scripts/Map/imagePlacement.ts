@@ -1,3 +1,4 @@
+import { traceOverlay } from "./traceOverlay.js";
 import { setupMask } from "./maskSession.js";
 import { alignmentSession } from "./alignmentSession.js";
 import { projectImage, refineImage, translateImage, unprojectImage, validateExtent, type ImageTransform, type Point } from "./imageTransform.js";
@@ -19,7 +20,11 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
     const mapMarkers = host.querySelector<HTMLElement>(".local-image-overlay__markers")!;
     const undoButton = host.querySelector<HTMLButtonElement>("[data-undo-calibration]")!;
     const events = new AbortController();
-    const resetMask = setupMask(host, image, events.signal);
+    const overlay = traceOverlay(host, map, events.signal);
+    const resetMask = setupMask(host, image, events.signal, pixels => {
+        overlay.replace(pixels);
+        if (pixels.length) render();
+    });
     let transform: ImageTransform | null = null;
     let calibration: Calibration = { model: "similarity", pairs: [] };
     let draft: Calibration = structuredClone(calibration);
@@ -45,6 +50,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
         mapMarkers.replaceChildren(); sourceMarkers.replaceChildren();
         const shown = preview?.transform ?? transform;
         if (!shown) return;
+        overlay.render(shown, preview ? draft : calibration, pick?.kind === "map");
         const origin = map.toPixel([shown.tx, shown.ty]);
         const g = shown.g ?? 0, h = shown.h ?? 0;
         const x = map.toPixel([shown.tx + shown.a - shown.tx * g, shown.ty + shown.b - shown.ty * g]);

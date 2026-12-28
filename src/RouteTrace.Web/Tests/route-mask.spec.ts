@@ -93,6 +93,8 @@ test.describe("touch mask editing", () => {
         await path.getByRole("button", { name: "Reverse" }).tap();
         await path.getByRole("button", { name: "Accept path" }).tap();
         await expect(page.locator("[data-path-open]")).toContainText("Review path");
+        await expect(page.locator("[data-trace-panel]")).toContainText("Apply image calibration");
+        await expect(page.locator("[data-geographic-line]")).not.toHaveAttribute("points", /.+/);
         await open.tap();
         await expect(modal.getByLabel("Tolerance")).toHaveValue("48");
         await modal.getByLabel("Tolerance").fill("5");

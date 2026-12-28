@@ -46,6 +46,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("two image/map pairs align the image and survive workspace save, reload, and removal", async ({ page }) => {
+    test.setTimeout(90000);
     await page.getByRole("button", { name: "Calibrate image", exact: true }).click();
     await page.getByRole("button", { name: "Apply calibration" }).click();
     await expect(page.locator("[data-calibration-status]")).toContainText("Choose 2 complete");
@@ -80,12 +81,30 @@ test("two image/map pairs align the image and survive workspace save, reload, an
     await expect(page.getByText("Renamed to Calibrated route.")).toBeVisible();
     await expect.poll(() => storedImage(page)).toEqual(calibrated);
     await page.reload();
-    await expect(page.getByAltText("Imported route reference")).toBeVisible();
+    await expect(page.getByAltText("Imported route reference")).toBeVisible({ timeout: 30000 });
     await expect(page.locator(".local-image-overlay")).toHaveAttribute("data-image-transform", JSON.stringify(calibrated.transform));
     await page.locator(".local-image-overlay > details > summary").click();
+    // Use the restored calibration with a newly accepted path.
+    await page.locator("[data-mask-open]").click();
+    await page.locator("[data-accept]").click();
+    await page.locator("[data-confirm]").click();
+    const line = page.locator("[data-geographic-line]");
+    const panel = page.locator("[data-trace-panel]");
+    await expect(panel).toContainText("No road matching applied");
+    await expect(line).toHaveAttribute("points", /.+/);
+    const before = await line.getAttribute("points");
+    await panel.locator("input").uncheck();
+    await expect(line).not.toHaveAttribute("points", /.+/);
+    await panel.locator("input").check();
+    await expect(line).toHaveAttribute("points", before!);
+    await page.getByRole("button", { name: "Move image right", exact: true }).click();
+    await expect(line).not.toHaveAttribute("points", before!);
+    await expect(line).toHaveAttribute("points", /.+/);
     await page.getByRole("button", { name: "Remove image" }).click();
+    await expect(line).not.toHaveAttribute("points", /.+/);
     await expect.poll(() => storedImage(page)).toBeNull();
     await page.reload();
+    await expect(page.getByLabel("Import or replace image")).toBeEnabled({ timeout: 30000 });
     await expect(page.getByAltText("Imported route reference")).toBeHidden();
 });
 

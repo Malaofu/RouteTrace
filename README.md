@@ -188,6 +188,21 @@ accept it. Reopen the path, change the start and cancel. Check that the
 previous direction remains. Repeat on FX-IMG-002 and confirm the junction
 warning prevents acceptance.
 
+## Compare an extracted trace with a GPX track
+
+1. Import the original reference track from FX-GPX-004 and the small image
+   FX-IMG-001. Calibrate using the control pairs below or auto-align against
+   a compatible map. Apply the calibration.
+2. Detect the route colour, accept the mask, choose the direction and accept
+   the path. **Approximate trace** shows the WGS 84 result as purple dashes.
+   If you accepted the path first, apply a calibration to see it on the map.
+3. Reduce image opacity and toggle the trace to compare it with the original
+   track. Pan and zoom, then adjust the image placement. Only the extracted
+   trace should follow the image. Its reported fit is the RMS error at enabled
+   calibration pairs in source pixels. Check independent landmarks as well.
+4. Replace the image or accept a different mask to clear the session trace.
+   This preview leaves GPX documents untouched and does not snap to roads.
+
 ## Manual image-overlay verification
 
 1. Open **Route image** at the bottom-left of the map and choose a supplied
