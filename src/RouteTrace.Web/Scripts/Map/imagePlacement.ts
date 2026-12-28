@@ -1,3 +1,4 @@
+import { setupMask } from "./maskSession.js";
 import { alignmentSession } from "./alignmentSession.js";
 import { projectImage, refineImage, translateImage, unprojectImage, validateExtent, type ImageTransform, type Point } from "./imageTransform.js";
 import { fitCalibration, fitErrors, type Calibration, type CalibrationModel, type FitResult } from "./imageCalibration.js";
@@ -18,6 +19,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
     const mapMarkers = host.querySelector<HTMLElement>(".local-image-overlay__markers")!;
     const undoButton = host.querySelector<HTMLButtonElement>("[data-undo-calibration]")!;
     const events = new AbortController();
+    const resetMask = setupMask(host, image, events.signal);
     let transform: ImageTransform | null = null;
     let calibration: Calibration = { model: "similarity", pairs: [] };
     let draft: Calibration = structuredClone(calibration);
@@ -218,7 +220,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
         get transform() { return transform; },
         get calibration() { return structuredClone(calibration); },
         set(w: number, h: number, saved?: ImageTransform, savedCalibration?: Calibration): void {
-            cancelMatch();
+            resetMask(); cancelMatch();
             width = w; height = h;
             if (saved) { validateExtent(saved, w, h); transform = saved; }
             else {
@@ -237,7 +239,7 @@ export function createImagePlacement(host: HTMLElement, image: HTMLImageElement,
             stopPicking();
         },
         fit, render,
-        clear(): void { cancelMatch(); transform = null; preview = null; undo = null; calibration = { model: "similarity", pairs: [] }; editor.hidden = true; source.removeAttribute("src"); stopPicking(); controls.disabled = true; delete host.dataset.imageTransform; hint.textContent = ""; },
+        clear(): void { resetMask(); cancelMatch(); transform = null; preview = null; undo = null; calibration = { model: "similarity", pairs: [] }; editor.hidden = true; source.removeAttribute("src"); stopPicking(); controls.disabled = true; delete host.dataset.imageTransform; hint.textContent = ""; },
         dispose(): void { pick = null; map.target.style.cursor = ""; events.abort(); resize.disconnect(); unsubscribe(); },
     };
 }

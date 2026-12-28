@@ -64,6 +64,7 @@ behaviour in `tests/RouteTrace.TestData/README.md`.
 | PBI-111         | Reuse FX-IMG-001–003 and the FX-PAIR-001 reference | Available. `tests/RouteTrace.TestData/PBI-111-landmarks.json` records four control and five independent check landmarks on FX-IMG-003; its README documents provenance and fixture-specific tolerances. |
 | PBI-112         | FX-ALIGN-001, reuse FX-IMG-001–003             | Available. Use the generated reference crops, held-out PBI-111 landmarks and negative cases. Live tiles are a separate smoke check. |
 | PBI-120         | FX-PAIR-001                                    | Ask before acceptance testing of the complete tracing workflow. |
+| PBI-130         | FX-MASK-001–003 | Generated binary references for FX-IMG-001–003. See the fixture README for thresholds and provenance. |
 | PBI-130–PBI-150 | FX-IMG-001, FX-IMG-002, FX-PAIR-001            | Ask before choosing tolerances or acceptance thresholds. |
 | PBI-160–PBI-170 | FX-PAIR-001, FX-MATCH-001                      | Ask before provider evaluation and correction tests. |
 | PBI-175         | Reuse fixtures for PBIs 111–170               | No new file category is needed. Confirm the complete workflow fixtures are available and record task-based usability checks. |

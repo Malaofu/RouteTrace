@@ -888,7 +888,7 @@ anchors and routing between them.
 
 ## PBI-130 — Route-colour segmentation
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Produce an editable pixel mask for a visually distinct route line.
 

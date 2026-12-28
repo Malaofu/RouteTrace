@@ -7,6 +7,7 @@
     <details class="local-image-overlay__controls" open="@Tracing">
         <summary>Route image</summary>
         <button type="button" class="trace-start" data-align disabled="@Editing">Auto-align image</button>
+        <button type="button" class="trace-start" data-mask-open disabled="@Editing">Detect route colour</button>
         <button type="button" class="trace-start" disabled="@Editing" @onclick="TraceRequested">Trace route</button>
         <small class="trace-start">Align the image first. Tracing creates a new GPX document.</small>
         <label>Import or replace image
@@ -37,6 +38,27 @@
             <button type="button" data-open-calibration>Calibrate image</button>
         </fieldset>
     </details>
+    <dialog class="route-mask" aria-label="Route colour">
+        <strong>Route colour</strong>
+        <p>Tap the line to sample its colour. White pixels form the route mask.</p>
+        <div class="route-mask__view">
+            <canvas aria-label="Route image and mask"></canvas>
+        </div>
+        <div>
+            <input type="color" aria-label="Route colour sample" />
+            <button type="button" data-auto>Auto detect</button>
+            <label><input type="checkbox" data-binary /> Mask only</label>
+        </div>
+        <label>Tolerance <input type="range" min="0" max="100" value="50" /></label>
+        <label>Remove specks below
+            <select><option>0</option><option>10</option><option selected>40</option><option>100</option><option>250</option></select> px
+        </label>
+        <p role="status"></p>
+        <div>
+            <button type="button" data-accept>Accept mask</button>
+            <button type="button" data-dismiss>Cancel</button>
+        </div>
+    </dialog>
     <section class="alignment-area" data-align-panel aria-label="Map area for alignment" hidden>
         <strong>Match the visible map</strong>
         <p role="status" aria-live="polite"></p>

@@ -165,3 +165,26 @@ No new tile imagery is required. The matcher receives only pixels.
 These checks cover compatible cartography at comparable scales. The GPX
 controls establish geography, not a second map source. TODO: measure
 accuracy against independent map captures and compare different map styles.
+
+## FX-MASK-001–003 — route-colour references
+
+These one-bit PNGs correspond to FX-IMG-001–003 in order at native size.
+White denotes visible red route ink. To regenerate, convert each original
+to RGB with signed integer channels. Keep pixels where R − max(G, B) > 85
+and |G − B| < 42. Retain eight-connected components larger than 100 pixels.
+The masks were visually checked against the originals. Arrows, gaps and
+occluded sections are not reconstructed.
+
+Run `npx playwright test route-mask` in src/RouteTrace.Web after building.
+On each image, at least 95% of white reference pixels must be selected and
+fewer than 5% of selected pixels may be outside the reference. The worker
+receives only the source image and the same default settings in every case.
+
+The browser test keeps the original red case and generates green, blue,
+cyan, magenta and yellow variants in memory. It selects red tones including
+edge pixels (R − max(G, B) ≥ 30 and |G − B| ≤ 55), permutes channels and
+reflects complementary colours around the channel midpoint. This may also
+recolour similar red map symbols. It verifies every labelled route pixel
+was swapped and scores the resulting mask against the unchanged labels.
+These 18 cases cover saturated colour swaps on three maps. Low contrast,
+muted ink and real exports from other palettes still need independent tests.

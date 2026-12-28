@@ -155,6 +155,19 @@ placement. **Undo calibration** restores the previous placement.
 Different map styles, little overlap and repeated streets can prevent a
 reliable match. Try a closer view or choose **Calibrate manually**.
 
+## Review the route colour
+
+After importing an image, open **Route image → Detect route colour**.
+The app suggests a saturated colour locally. White shows the selected pixels.
+Tap the original line to resample or use the colour picker. Increase tolerance
+to include more shades. Raise the speck threshold to remove small islands.
+Use **Mask only** to inspect gaps, then **Accept mask**. Reopen with
+**Review route mask** and cancel an edit to keep the previous selection.
+
+The mask lasts until the image is replaced, removed or the session ends.
+Large images are reduced to 2048 pixels on their longest side for processing.
+This step leaves the image, its calibration and GPX documents unchanged.
+
 ## Manual image-overlay verification
 
 1. Open **Route image** at the bottom-left of the map and choose a supplied
