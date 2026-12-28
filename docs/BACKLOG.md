@@ -822,7 +822,7 @@ multiple landmark pairs, including correction of perspective distortion.
 
 ## PBI-112 — Automatic alignment within a reference map area
 
-**Status:** Not started
+**Status:** Complete — verified against generated FX-ALIGN-001 references
 
 **Goal:** Propose an image alignment by matching shared map detail within a
 user-selected geographic map area, reducing manual landmark picking.
@@ -866,7 +866,7 @@ alignment is an optional workflow, not a dependency of manual tracing.
 
 ## PBI-120 — Manual routed tracing over an image
 
-**Status:** Not started
+**Status:** In progress — paired export verified with replayed routing
 
 **Goal:** Recreate an image route by placing a relatively small number of
 anchors and routing between them.

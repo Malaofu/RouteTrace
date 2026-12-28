@@ -11,6 +11,8 @@ public partial class MapViewport
     [Parameter] public Guid WorkspaceId { get; set; }
     [Parameter] public RouteTrace.Core.Routes.Documents.RouteDocument? ProfileDocument { get; set; }
     [Parameter] public EventCallback<Guid> ImageSaving { get; set; }
+    [Parameter] public EventCallback TraceRequested { get; set; }
+    [Parameter] public bool Tracing { get; set; }
     private LocalImageOverlay? imageOverlay;
     private bool mapInitialized;
 

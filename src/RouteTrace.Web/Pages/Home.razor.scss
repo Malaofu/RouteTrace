@@ -50,7 +50,7 @@
 }
 
 // Calibration keeps both views available without changing saved panel preferences.
-.home-workspace:has(.image-calibration:not([hidden])) {
+.home-workspace:has(.image-calibration:not([hidden]), .choosing-area) {
   ::deep .gpx-inspector,
   ::deep .document-explorer,
   ::deep .workspace-panel { display: none; }
@@ -68,7 +68,7 @@
   ::deep > * { grid-area: 1 / 1 / 2 / 2; }
   ::deep .profile { grid-row: 2; }
   ::deep .map-viewport { min-height: 0; }
-  &:has(.image-calibration:not([hidden])) ::deep .profile { display: none; }
+  &:has(.image-calibration:not([hidden]), .choosing-area) ::deep .profile { display: none; }
 }
 
 // Let the map marker show through floating panels while inspecting a reading.

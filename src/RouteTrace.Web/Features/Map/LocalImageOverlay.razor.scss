@@ -122,3 +122,44 @@
     small { font-size: .7rem; }
   }
 }
+
+.local-image-overlay:not([data-image-transform]) .trace-start,
+.local-image-overlay:not(.is-tracing) .trace-toggle { display: none; }
+
+.is-tracing .local-image-overlay__controls {
+  bottom: 1.75rem;
+  width: min(17rem, calc(100% - 5rem));
+  > :not(.trace-toggle, .image-opacity) { display: none; }
+  button {
+    margin: 0;
+    width: 43%;
+    min-height: 44px;
+    vertical-align: middle;
+    border: 1px solid var(--color-border);
+    border-radius: .5rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+  .image-opacity { display: inline-grid; vertical-align: middle; width: 50%; margin: 0 0 0 4%; font-size: .8rem; }
+}
+.local-image-overlay__image.is-muted { visibility: hidden; }
+
+.choosing-area .local-image-overlay__image { visibility: hidden; }
+
+.alignment-area {
+  position: absolute;
+  z-index: 1095;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30rem, calc(100% - 1rem));
+  padding: .8rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  pointer-events: auto;
+  font-size: .9rem;
+  p { margin: .4rem 0; }
+  button { min-height: 44px; padding-inline: .5rem; }
+}

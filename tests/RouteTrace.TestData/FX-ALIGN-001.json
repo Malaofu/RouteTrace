@@ -1,0 +1,24 @@
+{
+  "projection": "EPSG:3857",
+  "source": "Existing user-supplied route images and paired GPX. Reference frames use two control points and the native image bounds. Suppress red strokes in memory. Positive transforms are centred on the source.",
+  "small": {
+    "file": "FX-IMG-001-small-route.png", "size": [816, 995],
+    "control": [[614,163,12.574553,55.638018],[266,868,12.567753,55.630265]],
+    "checks": [[167,177],[640,210],[245,775],[570,811],[445,520]]
+  },
+  "amager": {
+    "file": "FX-IMG-002-amager.png", "size": [829,821],
+    "control": [[35,489,12.50899,55.60778],[744,467,12.67992,55.61055]],
+    "checks": [[198,215],[427,784],[515,31],[645,318],[322,655]]
+  },
+  "perspective": "PBI-111-landmarks.json",
+  "cases": [
+    {"name":"small rotated and rescaled","source":"small","scale":0.82,"radians":0.13,"expected":"similarity"},
+    {"name":"Amager rotated and cropped","source":"amager","scale":1.14,"radians":-0.12,"expected":"similarity"},
+    {"name":"distorted small","source":"small","scale":1,"radians":0,"expected":"projective"},
+    {"name":"unrelated","expected":"reject"},
+    {"name":"blank","expected":"reject"},
+    {"name":"repeated","expected":"reject"},
+    {"name":"sliver","expected":"reject"}
+  ]
+}

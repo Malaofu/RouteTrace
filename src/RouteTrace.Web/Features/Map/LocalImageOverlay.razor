@@ -1,18 +1,22 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JavaScript
 
-<div class="local-image-overlay" data-workspace-id="@WorkspaceId" @ref="host">
-    <img class="local-image-overlay__image" alt="Imported route reference" hidden />
+<div class="local-image-overlay @(Tracing ? "is-tracing" : null)" data-workspace-id="@WorkspaceId" @ref="host">
+    <img class="local-image-overlay__image @(Tracing && muted ? "is-muted" : null)" alt="Imported route reference" hidden />
     <div class="local-image-overlay__markers" aria-hidden="true"></div>
-    <details class="local-image-overlay__controls">
+    <details class="local-image-overlay__controls" open="@Tracing">
         <summary>Route image</summary>
+        <button type="button" class="trace-start" data-align disabled="@Editing">Auto-align image</button>
+        <button type="button" class="trace-start" disabled="@Editing" @onclick="TraceRequested">Trace route</button>
+        <small class="trace-start">Align the image first. Tracing creates a new GPX document.</small>
         <label>Import or replace image
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" disabled />
         </label>
         <small>Local only · PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MiB and 24 megapixels (8,192 pixels per side).</small>
         <small>Image and alignment are saved only in this browser. Calibrate simple alignment, stretch/skew or perspective. Curved paper, lens correction and local warping are not supported.</small>
         <p role="status" data-image-status aria-live="polite"></p>
-        <label>Image opacity
+        <button class="trace-toggle" type="button" @onclick="() => muted = !muted">@(muted ? "Show image" : "Hide image")</button>
+        <label class="image-opacity">Image opacity
             <input type="range" min="0" max="100" value="60" disabled />
         </label>
         <button type="button" data-remove disabled>Remove image</button>
@@ -33,6 +37,13 @@
             <button type="button" data-open-calibration>Calibrate image</button>
         </fieldset>
     </details>
+    <section class="alignment-area" data-align-panel aria-label="Map area for alignment" hidden>
+        <strong>Match the visible map</strong>
+        <p role="status" aria-live="polite"></p>
+        <button type="button" data-match>Match this area</button>
+        <button type="button" data-manual>Calibrate manually</button>
+        <button type="button" data-stop>Cancel</button>
+    </section>
     <section class="image-calibration" aria-label="Image calibration" hidden>
         <div class="image-calibration__heading">
             <strong>Image calibration</strong>
@@ -66,6 +77,16 @@
 </div>
 
 @code {
+    [Parameter] public EventCallback TraceRequested { get; set; }
+    [Parameter] public bool Editing { get; set; }
+    [Parameter] public bool Tracing { get; set; }
+    private bool muted;
+
+    protected override void OnParametersSet()
+    {
+        if (!Tracing) muted = false;
+    }
+
     private ElementReference host;
     private IJSObjectReference? module;
     private DotNetObjectReference<LocalImageOverlay>? selfReference;

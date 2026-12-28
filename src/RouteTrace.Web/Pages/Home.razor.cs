@@ -27,6 +27,11 @@ public partial class Home
     private int focusVersion;
     private IReadOnlyList<MapDocumentGeometry> MapDocuments { get; set; } = [];
     private readonly Dictionary<Guid, (RouteDocument Document, MapGeometry Geometry)> geometryCache = [];
+    private bool tracing;
+    private bool traceInspectorVisible;
+    private Guid? previousActiveId;
+    private Guid? previousSelectedId;
+    private MapSelection previousSelection = MapSelection.None;
     private ManualRouteEditor? manualEditor;
     private Guid? manualDocumentId;
     private EditableLineTarget? manualTarget;
@@ -104,7 +109,26 @@ public partial class Home
         }
     }
 
-    private async Task StartEditingTargetAsync(DocumentTreeTarget requestedTarget)
+    private async Task StartImageTraceAsync()
+    {
+        if (manualEditor is not null) return;
+        previousActiveId = workspace.ActiveDocumentId;
+        previousSelectedId = workspace.SelectedDocumentId;
+        previousSelection = selection;
+        var document = new RouteDocument(
+            tracks: [new Track("Image trace", [new TrackSegment()])],
+            metadata: new RouteMetadata("Image trace"));
+        workspace = workspace.AddDocument(document);
+        var target = DocumentTreeTargetFactory.Create(
+            workspace.ActiveDocument!, new WorkspaceNode(WorkspaceNodeKind.Segment, 0, 0));
+        selection = target.Selection;
+        await BeginEditingAsync(target, true);
+    }
+
+    private Task StartEditingTargetAsync(DocumentTreeTarget target) =>
+        tracing ? Task.CompletedTask : BeginEditingAsync(target, false);
+
+    private async Task BeginEditingAsync(DocumentTreeTarget requestedTarget, bool imageTrace)
     {
         if (requestedTarget.Node is not { } node) return;
         EditableLineTarget? target = node.Kind switch
@@ -124,7 +148,9 @@ public partial class Home
         manualDocumentId = documentId;
         manualTarget = editableTarget;
         manualOriginalDocument = document.Document;
-        manualEditorTitle = editableTarget.Kind == EditableLineKind.Route
+        tracing = imageTrace;
+        traceInspectorVisible = false;
+        manualEditorTitle = tracing ? "Image trace" : editableTarget.Kind == EditableLineKind.Route
             ? document.Document.Routes[editableTarget.PrimaryIndex].Name ?? $"Route {editableTarget.PrimaryIndex + 1}"
             : $"Segment {editableTarget.SecondaryIndex + 1}";
         selectedEditingPoint = null;
@@ -134,12 +160,30 @@ public partial class Home
         routingMessage = null;
         workspace = workspace.Activate(documentId).Select(documentId);
         RefreshMapDocuments();
-        focusVersion++;
+        if (!tracing) focusVersion++;
         await WorkspaceStore.SaveAsync(workspace);
+    }
+
+    private async Task FinishEditingAsync()
+    {
+        if (tracing && EditablePointCount() == 0)
+        {
+            await DiscardManualRouteChangesAsync();
+            return;
+        }
+        if (tracing && manualDocumentId is { } id)
+        {
+            workspace = workspace.Activate(id).Select(id);
+            selection = new MapSelection(0, 0, DocumentId: id);
+            RefreshMapDocuments();
+            await WorkspaceStore.SaveAsync(workspace);
+        }
+        FinishManualRoute();
     }
 
     private void FinishManualRoute()
     {
+        tracing = false;
         routingCancellation?.Cancel();
         routingCancellation?.Dispose();
         routingCancellation = null;
@@ -393,23 +437,32 @@ public partial class Home
     private Task RequestCloseManualRouteAsync()
     {
         if (manualEditor is null) return Task.CompletedTask;
-        if (!manualEditDirty)
-        {
-            FinishManualRoute();
-            return Task.CompletedTask;
-        }
+        if (!manualEditDirty) return FinishEditingAsync();
 
         editExitConfirmationVisible = true;
         return Task.CompletedTask;
     }
 
-    private void KeepManualRouteChanges() => FinishManualRoute();
+    private Task KeepManualRouteChanges() => FinishEditingAsync();
 
     private async Task DiscardManualRouteChangesAsync()
     {
+        routingCancellation?.Cancel();
         if (manualDocumentId is { } documentId && manualOriginalDocument is { } original)
         {
-            workspace = workspace.ReplaceDocument(documentId, original);
+            if (tracing)
+            {
+                workspace = workspace.Close(documentId);
+                if (previousActiveId is { } id && workspace.Documents.Any(d => d.Id == id))
+                    workspace = workspace.Activate(id);
+                selection = workspace.Documents.Any(d => d.Id == previousSelection.DocumentId)
+                    ? previousSelection : MapSelection.None;
+                workspace = workspace.Select(workspace.Documents.Any(d => d.Id == previousSelectedId) ? previousSelectedId : null);
+            }
+            else
+            {
+                workspace = workspace.ReplaceDocument(documentId, original);
+            }
             RefreshMapDocuments();
             await WorkspaceStore.SaveAsync(workspace);
         }
@@ -435,7 +488,7 @@ public partial class Home
     private enum Panel { Workspace, Inspector, Explorer }
     private Panel? phonePanel;
     private bool phoneLayout;
-    private bool InspectorVisible => phoneLayout ? phonePanel == Panel.Inspector : inspectorVisible;
+    private bool InspectorVisible => phoneLayout ? phonePanel == Panel.Inspector : tracing ? traceInspectorVisible : inspectorVisible;
     private bool ExplorerVisible => phoneLayout ? phonePanel == Panel.Explorer : explorerVisible;
 
     private void ChangeLayout(bool compact)
@@ -452,6 +505,7 @@ public partial class Home
     private void HandleInspectorVisibilityChanged(bool visible)
     {
         if (phoneLayout) phonePanel = visible ? Panel.Inspector : null;
+        else if (tracing) traceInspectorVisible = visible;
         else inspectorVisible = visible;
     }
 

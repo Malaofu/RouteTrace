@@ -142,6 +142,19 @@ Verify the following after map-shell changes:
 7. Auto follows the operating-system colour preference, including changes made
    while the application is open.
 
+## Automatic image alignment
+
+Import a route image under **Route image** and choose **Auto-align image**.
+Pan and zoom the map to cover the same area at a similar scale, wait for
+tiles to load, then select **Match this area**. Matching runs locally on
+the visible map. You need to know the approximate location.
+
+Review the overlay and numbered matches. Exclude or correct poor pairs,
+then choose **Apply calibration** to save or **Cancel** to keep your old
+placement. **Undo calibration** restores the previous placement.
+Different map styles, little overlap and repeated streets can prevent a
+reliable match. Try a closer view or choose **Calibrate manually**.
+
 ## Manual image-overlay verification
 
 1. Open **Route image** at the bottom-left of the map and choose a supplied
@@ -192,6 +205,19 @@ Non-planar paper deformation, lens correction and local warping remain out of sc
 Run the browser-independent transform tests with `npm run test:logic` from
 `src/RouteTrace.Web` (Node.js 24). Browser tests exercise calibration and storage
 alongside the existing map workflows.
+
+## Trace a bicycle route from an image
+
+1. Open **Route image**, import a map screenshot and align it with the roads.
+   Choose **Trace route** to start a separate document in this workspace.
+2. Tap the start and the next bend or destination. The image stays local.
+   Routing sends the anchor coordinates to brouter.de. Wait for the route
+   to update before placing another anchor.
+3. Use **Hide image** or **Show image** to compare roads without changing
+   opacity. If a leg takes the wrong road, tap the line to insert an anchor
+   and drag it to the desired road. **Reverse** flips the whole trace.
+4. Choose **Done** and then **File → Download GPX**. To abandon the draft,
+   choose **Cancel** and discard the changes.
 
 ## License
 

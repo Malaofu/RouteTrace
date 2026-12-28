@@ -113,3 +113,18 @@
     display: none;
   }
 }
+
+.manual-route-toolbar[data-tracing="true"] {
+  top: .5rem;
+  .manual-route-toolbar__primary { margin-left: auto; }
+  .manual-route-toolbar__actions { min-width: 0; flex-wrap: wrap; }
+  button { padding-inline: .45rem; }
+  .manual-route-toolbar__profile select { font-size: 1rem; }
+  @media (max-width: 40rem), (max-height: 32rem) {
+    .manual-route-toolbar__status { display: flex; gap: .25rem; }
+    .manual-route-toolbar__status strong { display: none; }
+    .manual-route-toolbar__profile span { display: none; }
+    .manual-route-toolbar__profile { min-width: 6rem; }
+    button { min-width: 2.5rem; min-height: 2.65rem; font-size: .85rem; flex: 1 0 auto; }
+  }
+}

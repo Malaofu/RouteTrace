@@ -1,6 +1,6 @@
 @if (Active)
 {
-    <section class="manual-route-toolbar" aria-label="Manual route editor" data-routing-state="@RoutingState">
+    <section class="manual-route-toolbar" aria-label="Manual route editor" data-routing-state="@RoutingState" data-tracing="@(Tracing ? "true" : "false")">
         <div class="manual-route-toolbar__status" role="status">
             <strong>@Title</strong>
             <span>@Instruction</span>
@@ -21,16 +21,21 @@
             </label>
             <button type="button" disabled="@(Routing || !CanUndo)" @onclick="UndoRequested" title="Undo">↶ <span>Undo</span></button>
             <button type="button" disabled="@(Routing || !CanRedo)" @onclick="RedoRequested" title="Redo">↷ <span>Redo</span></button>
-            <button type="button" disabled="@(Routing || SelectedIndex is null)" @onclick="DeleteRequested">Delete anchor</button>
+            <button type="button" disabled="@(Routing || SelectedIndex is null)" @onclick="DeleteRequested">@(Tracing ? "Delete" : "Delete anchor")</button>
             <button type="button" disabled="@(Routing || PointCount < 2)" @onclick="ReverseRequested">Reverse</button>
-            <button type="button" disabled="@(Routing || PointCount < 3 || IsLoop)" @onclick="CloseLoopRequested">Close loop</button>
+            <button type="button" disabled="@(Routing || PointCount < 3 || IsLoop)" @onclick="CloseLoopRequested">@(Tracing ? "Loop" : "Close loop")</button>
             <button type="button" disabled="@(Routing || PointCount == 0)" @onclick="ClearRequested">Clear</button>
-            <button type="button" disabled="@Routing" class="manual-route-toolbar__primary" @onclick="FinishRequested">Done</button>
+            @if (Tracing)
+            {
+                <button type="button" @onclick="CancelRequested">Cancel</button>
+            }
+            <button type="button" disabled="@(Routing || (Tracing && PointCount < 2))" class="manual-route-toolbar__primary" @onclick="FinishRequested">Done</button>
         </div>
     </section>
 }
 
 @code {
+    [Parameter] public bool Tracing { get; set; }
     [Parameter] public bool Active { get; set; }
     [Parameter] public string Title { get; set; } = "Manual route";
     [Parameter] public int PointCount { get; set; }
@@ -43,6 +48,7 @@
     [Parameter] public string? RoutingMessage { get; set; }
     [Parameter] public BicycleRoutingProfile RoutingProfile { get; set; } = BicycleRoutingProfile.Cycling;
     [Parameter] public EventCallback<BicycleRoutingProfile> RoutingProfileChanged { get; set; }
+    [Parameter] public EventCallback CancelRequested { get; set; }
     [Parameter] public EventCallback FinishRequested { get; set; }
     [Parameter] public EventCallback UndoRequested { get; set; }
     [Parameter] public EventCallback RedoRequested { get; set; }
@@ -51,7 +57,14 @@
     [Parameter] public EventCallback CloseLoopRequested { get; set; }
     [Parameter] public EventCallback ClearRequested { get; set; }
 
-    private string Instruction => SelectedIndex is null
+    private string Instruction => Tracing
+        ? PointCount switch
+        {
+            0 => "Tap the start of the route on the image.",
+            1 => "Tap the next bend or destination.",
+            _ => $"{PointCount} anchors · Tap the line to insert a point, then drag it to the correct road."
+        }
+        : SelectedIndex is null
             ? "Click the line to insert an anchor, drag an anchor to move it, or right-click an anchor for actions."
             : $"Anchor {SelectedIndex + 1} selected. Drag it to move it or right-click for actions.";
 
