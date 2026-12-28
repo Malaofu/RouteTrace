@@ -1,6 +1,6 @@
 import { order, type Pixel, type Trace } from "./centreline.js";
 
-export function setupPath(host: HTMLElement, image: HTMLImageElement, editMask: HTMLButtonElement, signal: AbortSignal) {
+export function setupPath(host: HTMLElement, image: HTMLImageElement, editMask: HTMLButtonElement, signal: AbortSignal, update: (pixels: Pixel[]) => void) {
     const dialog = host.querySelector<HTMLDialogElement>("[data-path]")!;
     const open = host.querySelector<HTMLButtonElement>("[data-path-open]")!;
     const canvas = dialog.querySelector("canvas")!;
@@ -120,6 +120,7 @@ export function setupPath(host: HTMLElement, image: HTMLImageElement, editMask: 
     accept.addEventListener("click", () => {
         const pixels = path.map(([x,y]): Pixel => [x * image.naturalWidth / canvas.width, y * image.naturalHeight / canvas.height]);
         saved = { pixels, start, backwards, gap: gap.value, tolerance: simplify.value };
+        update(pixels);
         open.textContent = "Review path (" + pixels.length + " points)";
         dialog.close();
     }, { signal });
@@ -133,6 +134,7 @@ export function setupPath(host: HTMLElement, image: HTMLImageElement, editMask: 
     return {
         set(mask: Uint8Array, width: number, height: number) {
             saved = undefined;
+            update([]);
             input = { mask, width, height };
             open.textContent = "Review centreline";
             open.hidden = false;
@@ -141,6 +143,7 @@ export function setupPath(host: HTMLElement, image: HTMLImageElement, editMask: 
             dialog.close();
             open.hidden = true;
             input = saved = undefined;
+            update([]);
         }
     };
 }

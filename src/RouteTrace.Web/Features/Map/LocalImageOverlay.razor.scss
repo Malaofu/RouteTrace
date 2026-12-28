@@ -183,3 +183,16 @@
   .route-mask__view { justify-content: center; background: #111; }
   canvas { max-width: 100%; max-height: 46dvh; cursor: crosshair; }
 }
+
+.geographic-trace {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px white);
+}
+.choosing-area .geographic-trace { visibility: hidden; }
+.local-image-overlay__controls [data-trace-panel] {
+  label { display: flex; align-items: center; min-height: 44px; }
+  input { width: auto; }
+  span { font-size: .85rem; }
+}

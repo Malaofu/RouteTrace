@@ -931,7 +931,7 @@ anchors and routing between them.
 
 ## PBI-150 — Geographic extracted trace
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Transform an ordered pixel trace into approximate WGS 84 geometry.
 

@@ -1,3 +1,4 @@
+import type { Pixel } from "./centreline.js";
 import { setupPath } from "./pathSession.js";
 interface Selection {
     mask: Uint8Array;
@@ -7,7 +8,7 @@ interface Selection {
     minimum: number;
 }
 
-export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: AbortSignal) {
+export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: AbortSignal, update: (pixels: Pixel[]) => void) {
     const dialog = host.querySelector<HTMLDialogElement>(".route-mask")!;
     const canvas = dialog.querySelector("canvas")!;
     const context = canvas.getContext("2d", { willReadFrequently: true })!;
@@ -18,7 +19,7 @@ export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: Ab
     const minimum = dialog.querySelector("select")!;
     const accept = dialog.querySelector<HTMLButtonElement>("[data-accept]")!;
     const open = host.querySelector<HTMLButtonElement>("[data-mask-open]")!;
-    const path = setupPath(host, image, open, signal);
+    const path = setupPath(host, image, open, signal, update);
     let worker: Worker | undefined;
     let original: ImageData | undefined;
     let saved: Selection | undefined, draft: Selection | undefined;

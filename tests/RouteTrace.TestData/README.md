@@ -198,3 +198,24 @@ image from FX-PAIR-001 and Amager. The small route should be an open line.
 Amager contains junctions and obscured strokes, so the preview must flag
 ambiguity and disable path acceptance. Paired GPX is reserved for geographic
 comparison. Pixel ordering cannot establish geographic accuracy.
+
+## PBI-150 — geographic trace comparison
+
+Run `npx playwright test geographic-trace` in src/RouteTrace.Web after building.
+The test automatically aligns FX-IMG-001 and FX-IMG-003 to a fixed FX-ALIGN-001
+reference with red strokes suppressed. The two geographic controls establish
+the reference frame. Neither worker receives GPX geometry. The mask and
+centreline workers use default settings. The projection preserves simplified
+vertices and samples intermediate positions at roughly 10 m intervals,
+with a cap on additional points for large views.
+
+The five independent FX-IMG-003 checkpoints and the FX-IMG-001 northern
+path tip (535,158) must each be within 15 m. The latter was read from
+FX-MASK-001 and corresponds to track index 38, outside the two controls.
+Separately, report median and maximum nearest-segment distances in metres
+from extracted samples to the original 39-point track and from those 39
+vertices to the extracted polyline. The calculation uses a local tangent
+plane near the fixture. The distances do not check travel direction or
+constitute a pass threshold. The supplemental GPX route is excluded.
+These are same-cartography comparisons using controlled reference imagery.
+FX-IMG-002 currently stops for junction review before projection.
