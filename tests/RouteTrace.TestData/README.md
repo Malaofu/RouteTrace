@@ -188,3 +188,13 @@ recolour similar red map symbols. It verifies every labelled route pixel
 was swapped and scores the resulting mask against the unchanged labels.
 These 18 cases cover saturated colour swaps on three maps. Low contrast,
 muted ink and real exports from other palettes still need independent tests.
+
+## Centreline ordering
+
+The script tests in `centreline.test.ts` construct binary open strokes, a
+closed loop, short and long gaps, a fork, a crossing and disconnected loops.
+No geographic or routing service is involved. The phone test uses the small
+image from FX-PAIR-001 and Amager. The small route should be an open line.
+Amager contains junctions and obscured strokes, so the preview must flag
+ambiguity and disable path acceptance. Paired GPX is reserved for geographic
+comparison. Pixel ordering cannot establish geographic accuracy.

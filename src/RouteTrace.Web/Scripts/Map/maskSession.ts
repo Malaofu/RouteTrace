@@ -1,3 +1,4 @@
+import { setupPath } from "./pathSession.js";
 interface Selection {
     mask: Uint8Array;
     colour?: number;
@@ -17,6 +18,7 @@ export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: Ab
     const minimum = dialog.querySelector("select")!;
     const accept = dialog.querySelector<HTMLButtonElement>("[data-accept]")!;
     const open = host.querySelector<HTMLButtonElement>("[data-mask-open]")!;
+    const path = setupPath(host, image, open, signal);
     let worker: Worker | undefined;
     let original: ImageData | undefined;
     let saved: Selection | undefined, draft: Selection | undefined;
@@ -86,8 +88,10 @@ export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: Ab
     dialog.querySelector("[data-auto]")!.addEventListener("click", () => run(), { signal });
     accept.addEventListener("click", () => {
         saved = draft;
+        path.set(saved!.mask, canvas.width, canvas.height);
         open.textContent = "Review route mask";
         dialog.close();
+        host.querySelector<HTMLButtonElement>("[data-path-open]")!.click();
     }, { signal });
     dialog.querySelector("[data-dismiss]")!.addEventListener("click", () => dialog.close(), { signal });
     function release() {
@@ -100,6 +104,7 @@ export function setupMask(host: HTMLElement, image: HTMLImageElement, signal: Ab
     return () => {
         dialog.close();
         saved = undefined;
+        path.clear();
         open.textContent = "Detect route colour";
     };
 }

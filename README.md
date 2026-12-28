@@ -168,6 +168,26 @@ The mask lasts until the image is replaced, removed or the session ends.
 Large images are reduced to 2048 pixels on their longest side for processing.
 This step leaves the image, its calibration and GPX documents unchanged.
 
+## Review the centreline
+
+**Accept mask** opens a centreline preview. A green dot marks the start
+and a white arrow indicates direction. Tap near either end of an open line
+or anywhere along a loop to change the start. Choose **Reverse** to switch
+direction. A loop keeps its chosen start when reversed.
+
+Adjust the gap and simplification controls in mask pixels. At the defaults,
+the app can bridge two missing pixels between unambiguous facing ends
+and simplify within one pixel. Set the gap to zero to disable bridging.
+Orange markers indicate areas to check. When a branch, crossing or separate
+path prevents ordering, return to **Review mask** and adjust the selection
+or use manual tracing. **Accept path** keeps the result in original image
+pixels for this session. Accepting a replacement mask resets the path.
+
+To verify, use FX-IMG-001, accept the default mask, reverse the path and
+accept it. Reopen the path, change the start and cancel. Check that the
+previous direction remains. Repeat on FX-IMG-002 and confirm the junction
+warning prevents acceptance.
+
 ## Manual image-overlay verification
 
 1. Open **Route image** at the bottom-left of the map and choose a supplied

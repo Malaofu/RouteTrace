@@ -8,6 +8,7 @@
         <summary>Route image</summary>
         <button type="button" class="trace-start" data-align disabled="@Editing">Auto-align image</button>
         <button type="button" class="trace-start" data-mask-open disabled="@Editing">Detect route colour</button>
+        <button type="button" class="trace-start" data-path-open hidden disabled="@Editing">Review centreline</button>
         <button type="button" class="trace-start" disabled="@Editing" @onclick="TraceRequested">Trace route</button>
         <small class="trace-start">Align the image first. Tracing creates a new GPX document.</small>
         <label>Import or replace image
@@ -57,6 +58,24 @@
         <div>
             <button type="button" data-accept>Accept mask</button>
             <button type="button" data-dismiss>Cancel</button>
+        </div>
+    </dialog>
+    <dialog class="route-mask" data-path aria-label="Centreline">
+        <strong>Centreline</strong>
+        <p>Tap to choose the starting end or a point on a loop. The green dot marks the start.</p>
+        <div class="route-mask__view"><canvas aria-label="Ordered pixel path"></canvas></div>
+        <label>Close gaps up to
+            <select data-gap><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select> px
+        </label>
+        <label>Simplify within
+            <select data-simplify><option>0</option><option selected>1</option><option>2</option><option>3</option></select> px
+        </label>
+        <p role="status"></p>
+        <div>
+            <button type="button" data-reverse>Reverse</button>
+            <button type="button" data-confirm>Accept path</button>
+            <button type="button" data-back>Review mask</button>
+            <button type="button" data-close>Cancel</button>
         </div>
     </dialog>
     <section class="alignment-area" data-align-panel aria-label="Map area for alignment" hidden>
