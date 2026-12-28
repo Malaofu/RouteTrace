@@ -88,6 +88,11 @@ test.describe("touch mask editing", () => {
         await modal.locator("select").selectOption("100");
         await modal.getByLabel("Tolerance").fill("48");
         await modal.getByRole("button", { name: "Accept mask" }).tap();
+        const path = page.getByRole("dialog", { name: "Centreline" });
+        await expect(path.getByRole("status")).toContainText("Open line");
+        await path.getByRole("button", { name: "Reverse" }).tap();
+        await path.getByRole("button", { name: "Accept path" }).tap();
+        await expect(page.locator("[data-path-open]")).toContainText("Review path");
         await open.tap();
         await expect(modal.getByLabel("Tolerance")).toHaveValue("48");
         await modal.getByLabel("Tolerance").fill("5");
@@ -98,5 +103,12 @@ test.describe("touch mask editing", () => {
         await modal.getByText("Cancel", { exact: true }).tap();
         await upload.setInputFiles(root + files[1]);
         await expect(open).toHaveText("Detect route colour");
+        await expect(page.locator("[data-path-open]")).toBeHidden();
+        await open.tap();
+        await modal.getByRole("button", { name: "Accept mask" }).tap();
+        await expect(path.getByRole("status")).toContainText("Branch or crossing");
+        await expect(path.getByRole("button", { name: "Accept path" })).toBeDisabled();
+        await path.getByRole("button", { name: "Review mask" }).tap();
+        await expect(modal).toBeVisible();
     });
 });

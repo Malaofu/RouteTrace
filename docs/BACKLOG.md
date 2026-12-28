@@ -909,7 +909,7 @@ anchors and routing between them.
 
 ## PBI-140 — Centreline and ordered pixel trace
 
-**Status:** Not started
+**Status:** Complete
 
 **Goal:** Convert a route mask into a simplified, directed pixel-space line.
 
