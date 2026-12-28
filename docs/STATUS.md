@@ -13,14 +13,14 @@
 ## Verification
 
 - Release build and 14 script tests passed.
-- Seven focused Chromium tests passed across runs, including phone-sized
-  touch editing, cancellation, replacement and map gestures.
-- All three generated reference masks passed both targets. Coverage was
-  at least 95.34% and at most 4.06% of selected pixels fell outside the mask.
+- Focused Chromium checks cover phone-sized touch editing, cancellation,
+  replacement and map gestures.
+- All 18 cases across six colours and three maps met both targets. Minimum
+  coverage was 95.32% and the highest false-positive share was 3.95%.
 
 ## Follow-up
 
-- TODO: verify on physical iOS Safari and other route colours. Current
-  references cover visible red ink and are derived from supplied images.
+- TODO: verify on physical iOS Safari and independent exports with muted
+  or low-contrast lines. Colour variants use the original reference masks.
 - Independent map-style alignment and the live PBI-120 routing comparison
   remain open.
